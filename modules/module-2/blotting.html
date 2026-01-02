@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Learn blotting techniques - Southern, Northern, and Western blots for detecting DNA, RNA, and proteins.">
+    <title>Blotting Techniques | Module 2 | GeneStudy</title>
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
+
+    <link rel="stylesheet" href="../../css/reset.css">
+    <link rel="stylesheet" href="../../css/variables.css">
+    <link rel="stylesheet" href="../../css/typography.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/main.css">
+
+    <style>
+        /* Blotting Page Styles */
+
+        /* Blot Cards */
+        .blot-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+
+        .blot-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .blot-card.active {
+            transform: scale(1.02);
+        }
+
+        .blot-header {
+            padding: var(--space-6);
+            color: white;
+            text-align: center;
+        }
+
+        .blot-header.southern {
+            background: linear-gradient(135deg, #3B6EF6, #2952CC);
+        }
+
+        .blot-header.northern {
+            background: linear-gradient(135deg, #14B8A6, #0D9488);
+        }
+
+        .blot-header.western {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+        }
+
+        .blot-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-3);
+        }
+
+        .blot-name {
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-1);
+        }
+
+        .blot-target {
+            font-size: var(--text-lg);
+            opacity: 0.9;
+        }
+
+        .blot-body {
+            padding: var(--space-6);
+        }
+
+        .blot-row {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-3) 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .blot-row:last-child {
+            border-bottom: none;
+        }
+
+        .blot-label {
+            font-weight: var(--font-medium);
+            color: var(--gray-600);
+        }
+
+        .blot-value {
+            color: var(--gray-900);
+            text-align: right;
+        }
+
+        /* Workflow Visualization */
+        .workflow-container {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            color: white;
+        }
+
+        .workflow-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-top: var(--space-6);
+        }
+
+        .workflow-steps::before {
+            content: '';
+            position: absolute;
+            top: 40px;
+            left: 10%;
+            right: 10%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-500), var(--accent-500));
+            border-radius: 2px;
+            z-index: 0;
+        }
+
+        .workflow-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+        }
+
+        .step-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2a2a4a, #1a1a3a);
+            border: 3px solid var(--primary-500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: var(--space-4);
+            transition: all 0.3s ease;
+        }
+
+        .workflow-step:hover .step-circle {
+            transform: scale(1.1);
+            border-color: var(--accent-400);
+            box-shadow: 0 0 20px rgba(20, 184, 166, 0.4);
+        }
+
+        .step-label {
+            font-weight: var(--font-semibold);
+            font-size: var(--text-lg);
+            margin-bottom: var(--space-2);
+        }
+
+        .step-description {
+            font-size: var(--text-sm);
+            color: var(--gray-400);
+            max-width: 150px;
+        }
+
+        /* Comparison Table */
+        .comparison-wrapper {
+            overflow-x: auto;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: var(--space-4);
+            text-align: left;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .comparison-table thead th {
+            background: var(--gray-900);
+            color: white;
+            font-weight: var(--font-semibold);
+        }
+
+        .comparison-table thead th:nth-child(2) {
+            background: #3B6EF6;
+        }
+
+        .comparison-table thead th:nth-child(3) {
+            background: #14B8A6;
+        }
+
+        .comparison-table thead th:nth-child(4) {
+            background: #F59E0B;
+        }
+
+        .comparison-table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        .comparison-table .feature-col {
+            font-weight: var(--font-medium);
+            color: var(--gray-700);
+        }
+
+        /* Interactive Quiz Section */
+        .quiz-container {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .quiz-question {
+            font-size: var(--text-xl);
+            font-weight: var(--font-semibold);
+            margin-bottom: var(--space-6);
+            text-align: center;
+        }
+
+        .quiz-options {
+            display: flex;
+            gap: var(--space-4);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .quiz-option {
+            padding: var(--space-4) var(--space-6);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            font-weight: var(--font-semibold);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary-400);
+            background: var(--primary-50);
+        }
+
+        .quiz-option.correct {
+            border-color: var(--success);
+            background: var(--success-light);
+            color: var(--success-dark);
+        }
+
+        .quiz-option.incorrect {
+            border-color: var(--error);
+            background: var(--error-light);
+            color: var(--error-dark);
+        }
+
+        .quiz-option.southern {
+            border-left: 4px solid #3B6EF6;
+        }
+
+        .quiz-option.northern {
+            border-left: 4px solid #14B8A6;
+        }
+
+        .quiz-option.western {
+            border-left: 4px solid #F59E0B;
+        }
+
+        .quiz-feedback {
+            margin-top: var(--space-6);
+            padding: var(--space-4);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            display: none;
+        }
+
+        .quiz-feedback.visible {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .quiz-feedback.correct {
+            background: var(--success-light);
+            color: var(--success-dark);
+        }
+
+        .quiz-feedback.incorrect {
+            background: var(--error-light);
+            color: var(--error-dark);
+        }
+
+        /* Memory Trick Card */
+        .memory-card {
+            background: linear-gradient(135deg, var(--primary-50), var(--accent-50));
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            text-align: center;
+            border: 2px solid var(--primary-100);
+        }
+
+        .memory-phrase {
+            font-size: var(--text-3xl);
+            font-weight: var(--font-bold);
+            margin: var(--space-4) 0;
+            color: var(--gray-900);
+        }
+
+        .memory-breakdown {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-6);
+            margin-top: var(--space-6);
+            flex-wrap: wrap;
+        }
+
+        .memory-item {
+            text-align: center;
+        }
+
+        .memory-letter {
+            font-size: var(--text-4xl);
+            font-weight: var(--font-bold);
+        }
+
+        .memory-letter.s {
+            color: #3B6EF6;
+        }
+
+        .memory-letter.n {
+            color: #14B8A6;
+        }
+
+        .memory-letter.w {
+            color: #F59E0B;
+        }
+
+        .memory-meaning {
+            font-size: var(--text-sm);
+            color: var(--gray-600);
+            margin-top: var(--space-2);
+        }
+
+        /* Module Navigation */
+        .module-nav {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-6) 0;
+            border-top: 1px solid var(--gray-200);
+            margin-top: var(--space-12);
+        }
+
+        .nav-prev,
+        .nav-next {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--gray-600);
+            font-weight: var(--font-medium);
+            transition: color var(--transition-fast);
+        }
+
+        .nav-prev:hover,
+        .nav-next:hover {
+            color: var(--primary-500);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="../../index.html" class="logo">
+                <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="url(#logo-gradient)" stroke-width="2" fill="none" />
+                    <path d="M12 10 Q20 20, 12 30 M28 10 Q20 20, 28 30" stroke="url(#logo-gradient)" stroke-width="2"
+                        fill="none" />
+                    <circle cx="12" cy="14" r="3" fill="#3B6EF6" />
+                    <circle cx="28" cy="14" r="3" fill="#14B8A6" />
+                    <circle cx="12" cy="26" r="3" fill="#14B8A6" />
+                    <circle cx="28" cy="26" r="3" fill="#3B6EF6" />
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#3B6EF6" />
+                            <stop offset="100%" stop-color="#14B8A6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>GeneStudy</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../module-1/dna-extraction.html" class="nav-link">Module 1</a>
+                <a href="gel-electrophoresis.html" class="nav-link active">Module 2</a>
+                <a href="../module-3/gene-therapy.html" class="nav-link">Module 3</a>
+                <a href="../../simulations/index.html" class="nav-link">Lab Sims</a>
+            </nav>
+
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Page Content -->
+    <div class="page-wrapper">
+        <div class="page-header">
+            <div class="container">
+                <nav class="breadcrumbs" style="justify-content: center;">
+                    <a href="../../index.html">Home</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <a href="gel-electrophoresis.html">Module 2</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Blotting</span>
+                </nav>
+                <h1 class="page-title">Blotting Techniques</h1>
+                <p class="page-subtitle">Southern, Northern, Western — detecting DNA, RNA, and proteins</p>
+            </div>
+        </div>
+
+        <main class="container">
+
+            <!-- Introduction -->
+            <section class="section-sm" data-reveal>
+                <div class="card"
+                    style="background: linear-gradient(135deg, var(--primary-50), var(--accent-50)); border: none;">
+                    <div class="flex items-center gap-4" style="flex-wrap: wrap;">
+                        <div style="font-size: 48px;">📰</div>
+                        <div>
+                            <h3 style="margin-bottom: var(--space-2);">The Blotting Family</h3>
+                            <p style="margin: 0; color: var(--gray-700);">
+                                Blotting is about <strong>transferring</strong> molecules from a gel to a membrane, then
+                                <strong>probing</strong> to detect specific targets. Different blots target different
+                                biomolecules,
+                                but they all share the same basic workflow.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Three Blot Types -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-primary">The Three Blots</span>
+                    <h2>Meet the Family</h2>
+                </div>
+
+                <div class="grid grid-cols-3" style="gap: var(--space-6);">
+                    <!-- Southern Blot -->
+                    <div class="blot-card" onclick="showBlotDetails('southern')">
+                        <div class="blot-header southern">
+                            <div class="blot-icon">🧬</div>
+                            <div class="blot-name">Southern Blot</div>
+                            <div class="blot-target">Detects DNA</div>
+                        </div>
+                        <div class="blot-body">
+                            <div class="blot-row">
+                                <span class="blot-label">Named after</span>
+                                <span class="blot-value">Edwin Southern (1975)</span>
+                            </div>
+                            <div class="blot-row">
+                                <span class="blot-label">Probe type</span>
+                                <span class="blot-value">Labeled DNA/RNA</span>
+                            </div>
+                            <div class="blot-row">
+                                <span class="blot-label">Key use</span>
+                                <span class="blot-value">Gene detection, fingerprinting</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Northern Blot -->
+                    <div class="blot-card" onclick="showBlotDetails('northern')">
+                        <div class="blot-header northern">
+                            <div class="blot-icon">📜</div>
+                            <div class="blot-name">Northern Blot</div>
+                            <div class="blot-target">Detects RNA</div>
+                        </div>
+                        <div class="blot-body">
+                            <div class="blot-row">
+                                <span class="blot-label">Named after</span>
+                                <span class="blot-value">Direction pun (1977)</span>
+                            </div>
+                            <div class="blot-row">
+                                <span class="blot-label">Probe type</span>
+                                <span class="blot-value">Labeled DNA/RNA</span>
+                            </div>
+                            <div class="blot-row">
+                                <span class="blot-label">Key use</span>
+                                <span class="blot-value">Gene expression levels</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Western Blot -->
+                    <div class="blot-card" onclick="showBlotDetails('western')">
+                        <div class="blot-header western">
+                            <div class="blot-icon">🔬</div>
+                            <div class="blot-name">Western Blot</div>
+                            <div class="blot-target">Detects Proteins</div>
+                        </div>
+                        <div class="blot-body">
+                            <div class="blot-row">
+                                <span class="blot-label">Named after</span>
+                                <span class="blot-value">Another direction pun</span>
+                            </div>
+                            <div class="blot-row">
+                                <span class="blot-label">Probe type</span>
+                                <span class="blot-value">Antibodies</span>
+                            </div>
+                            <div class="blot-row">
+                                <span class="blot-label">Key use</span>
+                                <span class="blot-value">Protein detection, HIV test</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Memory Trick -->
+            <section class="section" data-reveal>
+                <div class="memory-card">
+                    <h3>💡 Memory Trick</h3>
+                    <div class="memory-phrase">"SNoW DRoP"</div>
+                    <p class="text-muted">Southern = DNA, Northern = RNA, Western = Protein</p>
+
+                    <div class="memory-breakdown">
+                        <div class="memory-item">
+                            <div class="memory-letter s">S</div>
+                            <div class="memory-meaning">Southern → <strong>D</strong>NA</div>
+                        </div>
+                        <div class="memory-item">
+                            <div class="memory-letter n">N</div>
+                            <div class="memory-meaning">Northern → <strong>R</strong>NA</div>
+                        </div>
+                        <div class="memory-item">
+                            <div class="memory-letter w">W</div>
+                            <div class="memory-meaning">Western → <strong>P</strong>rotein</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Workflow -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-accent">The Process</span>
+                    <h2>General Blotting Workflow</h2>
+                </div>
+
+                <div class="workflow-container">
+                    <div class="workflow-steps">
+                        <div class="workflow-step">
+                            <div class="step-circle">⚡</div>
+                            <div class="step-label">1. Separate</div>
+                            <div class="step-description">Run gel electrophoresis to separate by size</div>
+                        </div>
+
+                        <div class="workflow-step">
+                            <div class="step-circle">📰</div>
+                            <div class="step-label">2. Transfer</div>
+                            <div class="step-description">Move molecules to membrane (nylon/PVDF)</div>
+                        </div>
+
+                        <div class="workflow-step">
+                            <div class="step-circle">🔒</div>
+                            <div class="step-label">3. Block</div>
+                            <div class="step-description">Prevent non-specific binding</div>
+                        </div>
+
+                        <div class="workflow-step">
+                            <div class="step-circle">🎯</div>
+                            <div class="step-label">4. Probe</div>
+                            <div class="step-description">Add labeled probe to find target</div>
+                        </div>
+
+                        <div class="workflow-step">
+                            <div class="step-circle">✨</div>
+                            <div class="step-label">5. Detect</div>
+                            <div class="step-description">Visualize signal (fluorescence/chemiluminescence)</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Comparison Table -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-primary">Side by Side</span>
+                    <h2>Detailed Comparison</h2>
+                </div>
+
+                <div class="comparison-wrapper">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Southern Blot 🧬</th>
+                                <th>Northern Blot 📜</th>
+                                <th>Western Blot 🔬</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="feature-col">Target molecule</td>
+                                <td>DNA</td>
+                                <td>RNA</td>
+                                <td>Protein</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-col">Separation method</td>
+                                <td>Agarose gel</td>
+                                <td>Agarose gel (denaturing)</td>
+                                <td>SDS-PAGE</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-col">Membrane type</td>
+                                <td>Nylon / Nitrocellulose</td>
+                                <td>Nylon</td>
+                                <td>PVDF / Nitrocellulose</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-col">Probe type</td>
+                                <td>Labeled DNA or RNA</td>
+                                <td>Labeled DNA or RNA</td>
+                                <td>Primary + Secondary Antibody</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-col">Pre-treatment</td>
+                                <td>Depurination, Denaturation</td>
+                                <td>Formaldehyde treatment</td>
+                                <td>SDS denaturation</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-col">Common applications</td>
+                                <td>Gene mapping, DNA fingerprinting</td>
+                                <td>Gene expression, mRNA size</td>
+                                <td>Protein detection, HIV confirm</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-col">Named after</td>
+                                <td>Edwin Southern 👨‍🔬</td>
+                                <td>Directional pun 🧭</td>
+                                <td>Directional pun 🧭</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Quick Quiz -->
+            <section class="section bg-secondary"
+                style="margin: 0 calc(-50vw + 50%); padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%);"
+                data-reveal>
+                <div class="container">
+                    <div class="text-center mb-8">
+                        <span class="label text-accent">Test Yourself</span>
+                        <h2>Quick Quiz</h2>
+                    </div>
+
+                    <div class="quiz-container">
+                        <div class="quiz-question" id="quizQuestion">
+                            Which blot would you use to detect mRNA expression levels?
+                        </div>
+
+                        <div class="quiz-options" id="quizOptions">
+                            <button class="quiz-option southern" onclick="checkAnswer('southern')">Southern
+                                Blot</button>
+                            <button class="quiz-option northern" onclick="checkAnswer('northern')">Northern
+                                Blot</button>
+                            <button class="quiz-option western" onclick="checkAnswer('western')">Western Blot</button>
+                        </div>
+
+                        <div class="quiz-feedback" id="quizFeedback"></div>
+
+                        <div class="text-center mt-6" style="margin-top: var(--space-6);">
+                            <button class="btn btn-secondary" onclick="nextQuestion()">Next Question →</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Key Takeaways -->
+            <section class="section" data-reveal>
+                <div class="card"
+                    style="background: linear-gradient(135deg, var(--gray-900), var(--gray-800)); color: white;">
+                    <h3 style="color: white; margin-bottom: var(--space-4);">📋 Key Takeaways</h3>
+                    <div class="grid grid-cols-2" style="gap: var(--space-6);">
+                        <div>
+                            <h5 style="color: var(--accent-400);">Remember</h5>
+                            <ul style="padding-left: var(--space-5); color: var(--gray-300);">
+                                <li><strong style="color: #3B6EF6;">Southern</strong> = <strong
+                                        style="color: white;">D</strong>NA</li>
+                                <li><strong style="color: #14B8A6;">Northern</strong> = <strong
+                                        style="color: white;">R</strong>NA</li>
+                                <li><strong style="color: #F59E0B;">Western</strong> = <strong
+                                        style="color: white;">P</strong>rotein</li>
+                                <li>Mnemonic: <strong style="color: white;">SNoW DRoP</strong></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 style="color: var(--accent-400);">Key Differences</h5>
+                            <ul style="padding-left: var(--space-5); color: var(--gray-300);">
+                                <li>Western uses <strong style="color: white;">antibodies</strong>, not nucleic acid
+                                    probes</li>
+                                <li>Only <strong style="color: white;">Southern</strong> was named after a person</li>
+                                <li>Northern requires <strong style="color: white;">denaturing conditions</strong> for
+                                    RNA</li>
+                                <li>Western uses <strong style="color: white;">SDS-PAGE</strong>, not agarose</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module Navigation -->
+            <nav class="module-nav">
+                <a href="gel-electrophoresis.html" class="nav-prev">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    Previous: Gel Electrophoresis
+                </a>
+                <a href="sequencing.html" class="nav-next">
+                    Next: DNA Sequencing
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </a>
+            </nav>
+
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+                <p class="footer-copyright">© 2026 GeneStudy. Built for learning.</p>
+                <p class="footer-copyright">Module 2: Analysis & Sequencing</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../../js/navigation.js"></script>
+    <script src="../../js/animations.js"></script>
+
+    <script>
+        // Quiz data
+        const questions = [
+            {
+                question: "Which blot would you use to detect mRNA expression levels?",
+                answer: "northern",
+                explanation: "Northern blot detects RNA. Since mRNA is RNA, you use Northern blot to study gene expression at the transcript level."
+            },
+            {
+                question: "You need to confirm a patient is HIV positive. Which blot do you use?",
+                answer: "western",
+                explanation: "Western blot detects proteins. HIV confirmation tests look for antibodies (proteins) against HIV antigens."
+            },
+            {
+                question: "You want to check if a gene is present in a sample's genome. Which blot?",
+                answer: "southern",
+                explanation: "Southern blot detects DNA. To check if a gene exists in the genome (DNA), you use Southern blot."
+            },
+            {
+                question: "Which blot uses antibodies as probes?",
+                answer: "western",
+                explanation: "Western blot uses antibodies to detect specific proteins. Southern and Northern use labeled nucleic acid probes."
+            },
+            {
+                question: "Which blot was named after a scientist (not a direction pun)?",
+                answer: "southern",
+                explanation: "Southern blot was invented by Edwin Southern in 1975. Northern and Western are just direction-based puns!"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answered = false;
+
+        function checkAnswer(answer) {
+            if (answered) return;
+            answered = true;
+
+            const correct = questions[currentQuestion].answer;
+            const feedback = document.getElementById('quizFeedback');
+            const options = document.querySelectorAll('.quiz-option');
+
+            options.forEach(opt => {
+                if (opt.textContent.toLowerCase().includes(correct)) {
+                    opt.classList.add('correct');
+                } else if (opt.textContent.toLowerCase().includes(answer) && answer !== correct) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            feedback.classList.add('visible');
+
+            if (answer === correct) {
+                feedback.className = 'quiz-feedback visible correct';
+                feedback.innerHTML = `✅ Correct! ${questions[currentQuestion].explanation}`;
+            } else {
+                feedback.className = 'quiz-feedback visible incorrect';
+                feedback.innerHTML = `❌ Not quite. ${questions[currentQuestion].explanation}`;
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestion = (currentQuestion + 1) % questions.length;
+            answered = false;
+
+            const questionEl = document.getElementById('quizQuestion');
+            const feedback = document.getElementById('quizFeedback');
+            const options = document.querySelectorAll('.quiz-option');
+
+            questionEl.textContent = questions[currentQuestion].question;
+            feedback.classList.remove('visible');
+            feedback.className = 'quiz-feedback';
+
+            options.forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+        }
+
+        function showBlotDetails(blot) {
+            // Could expand to show a modal with more details
+            console.log('Show details for:', blot);
+        }
+    </script>
+</body>
+
+</html>

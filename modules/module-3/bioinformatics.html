@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Learn bioinformatics - computational tools for analyzing genetic data, databases, and primer design.">
+    <title>Bioinformatics | Module 3 | GeneStudy</title>
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
+
+    <link rel="stylesheet" href="../../css/reset.css">
+    <link rel="stylesheet" href="../../css/variables.css">
+    <link rel="stylesheet" href="../../css/typography.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/main.css">
+
+    <style>
+        /* Bioinformatics Page Styles */
+
+        /* Database Cards */
+        .database-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-6);
+        }
+
+        .database-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            transition: all var(--transition-base);
+        }
+
+        .database-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .database-header {
+            padding: var(--space-5);
+            color: white;
+        }
+
+        .database-header.ncbi {
+            background: linear-gradient(135deg, #3B6EF6, #2952CC);
+        }
+
+        .database-header.ensembl {
+            background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+        }
+
+        .database-header.uniprot {
+            background: linear-gradient(135deg, #14B8A6, #0D9488);
+        }
+
+        .database-header.pdb {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+        }
+
+        .database-name {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+        }
+
+        .database-full {
+            font-size: var(--text-sm);
+            opacity: 0.9;
+        }
+
+        .database-body {
+            padding: var(--space-5);
+        }
+
+        .database-desc {
+            color: var(--gray-600);
+            margin-bottom: var(--space-4);
+        }
+
+        .database-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+        }
+
+        .db-feature {
+            background: var(--gray-100);
+            padding: var(--space-1) var(--space-3);
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            color: var(--gray-600);
+        }
+
+        /* Workflow Visualization */
+        .workflow-container {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            color: white;
+        }
+
+        .workflow-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            position: relative;
+            gap: var(--space-4);
+            flex-wrap: wrap;
+        }
+
+        .workflow-step {
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            position: relative;
+        }
+
+        .workflow-step::after {
+            content: '→';
+            position: absolute;
+            right: -20px;
+            top: 40px;
+            font-size: 24px;
+            color: var(--primary-400);
+        }
+
+        .workflow-step:last-child::after {
+            display: none;
+        }
+
+        .step-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(59, 110, 246, 0.2), rgba(20, 184, 166, 0.2));
+            border: 3px solid var(--primary-400);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto var(--space-4);
+        }
+
+        .step-title {
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-2);
+        }
+
+        .step-desc {
+            font-size: var(--text-sm);
+            color: var(--gray-400);
+        }
+
+        /* BLAST Simulator */
+        .blast-simulator {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .blast-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+            padding-bottom: var(--space-4);
+            border-bottom: 2px solid var(--gray-100);
+        }
+
+        .blast-logo {
+            font-size: 40px;
+        }
+
+        .blast-title {
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+        }
+
+        .blast-subtitle {
+            color: var(--gray-500);
+        }
+
+        .input-group {
+            margin-bottom: var(--space-4);
+        }
+
+        .input-label {
+            display: block;
+            font-weight: var(--font-medium);
+            margin-bottom: var(--space-2);
+            color: var(--gray-700);
+        }
+
+        .sequence-input {
+            width: 100%;
+            height: 120px;
+            padding: var(--space-4);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            resize: vertical;
+        }
+
+        .sequence-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+        }
+
+        .param-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+
+        .param-select {
+            width: 100%;
+            padding: var(--space-3);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            font-size: var(--text-base);
+        }
+
+        .blast-results {
+            display: none;
+            margin-top: var(--space-6);
+        }
+
+        .blast-results.visible {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            background: var(--gray-900);
+            color: white;
+            padding: var(--space-4);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+        }
+
+        .result-item {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            padding: var(--space-4);
+            border-top: none;
+        }
+
+        .result-item:last-child {
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-2) 0;
+        }
+
+        .result-gene {
+            font-weight: var(--font-bold);
+            color: var(--primary-600);
+        }
+
+        .result-score {
+            font-family: var(--font-mono);
+        }
+
+        .identity-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--gray-200);
+            border-radius: 4px;
+            margin-top: var(--space-2);
+            overflow: hidden;
+        }
+
+        .identity-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-500), var(--accent-500));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* File Formats */
+        .format-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .format-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: var(--space-5);
+            border: 2px solid var(--gray-100);
+            text-align: center;
+            transition: all var(--transition-fast);
+        }
+
+        .format-card:hover {
+            border-color: var(--primary-300);
+        }
+
+        .format-ext {
+            font-family: var(--font-mono);
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+            color: var(--primary-600);
+            background: var(--primary-50);
+            padding: var(--space-2) var(--space-4);
+            border-radius: var(--radius-md);
+            display: inline-block;
+            margin-bottom: var(--space-3);
+        }
+
+        .format-name {
+            font-weight: var(--font-semibold);
+            margin-bottom: var(--space-2);
+        }
+
+        .format-desc {
+            font-size: var(--text-sm);
+            color: var(--gray-500);
+        }
+
+        /* Tools Comparison */
+        .tools-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .tools-table th,
+        .tools-table td {
+            padding: var(--space-4);
+            text-align: left;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .tools-table thead th {
+            background: var(--gray-900);
+            color: white;
+        }
+
+        .tools-table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        .tool-badge {
+            display: inline-block;
+            padding: var(--space-1) var(--space-2);
+            border-radius: var(--radius-sm);
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+        }
+
+        .tool-badge.free {
+            background: var(--success-light);
+            color: var(--success-dark);
+        }
+
+        .tool-badge.web {
+            background: var(--primary-100);
+            color: var(--primary-700);
+        }
+
+        .tool-badge.cli {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        /* Module Navigation */
+        .module-nav {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-6) 0;
+            border-top: 1px solid var(--gray-200);
+            margin-top: var(--space-12);
+        }
+
+        .nav-prev,
+        .nav-next {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--gray-600);
+            font-weight: var(--font-medium);
+            transition: color var(--transition-fast);
+        }
+
+        .nav-prev:hover,
+        .nav-next:hover {
+            color: var(--primary-500);
+        }
+
+        @media (max-width: 768px) {
+            .workflow-steps {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .workflow-step::after {
+                content: '↓';
+                right: 50%;
+                top: auto;
+                bottom: -20px;
+                transform: translateX(50%);
+            }
+
+            .workflow-step {
+                margin-bottom: var(--space-8);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="../../index.html" class="logo">
+                <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="url(#logo-gradient)" stroke-width="2" fill="none" />
+                    <path d="M12 10 Q20 20, 12 30 M28 10 Q20 20, 28 30" stroke="url(#logo-gradient)" stroke-width="2"
+                        fill="none" />
+                    <circle cx="12" cy="14" r="3" fill="#3B6EF6" />
+                    <circle cx="28" cy="14" r="3" fill="#14B8A6" />
+                    <circle cx="12" cy="26" r="3" fill="#14B8A6" />
+                    <circle cx="28" cy="26" r="3" fill="#3B6EF6" />
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#3B6EF6" />
+                            <stop offset="100%" stop-color="#14B8A6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>GeneStudy</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../module-1/dna-extraction.html" class="nav-link">Module 1</a>
+                <a href="../module-2/gel-electrophoresis.html" class="nav-link">Module 2</a>
+                <a href="gene-therapy.html" class="nav-link active">Module 3</a>
+                <a href="../../simulations/index.html" class="nav-link">Lab Sims</a>
+            </nav>
+
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Page Content -->
+    <div class="page-wrapper">
+        <div class="page-header">
+            <div class="container">
+                <nav class="breadcrumbs" style="justify-content: center;">
+                    <a href="../../index.html">Home</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <a href="gene-therapy.html">Module 3</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Bioinformatics</span>
+                </nav>
+                <h1 class="page-title">Bioinformatics</h1>
+                <p class="page-subtitle">Computational tools for analyzing genetic data</p>
+            </div>
+        </div>
+
+        <main class="container">
+
+            <!-- Introduction -->
+            <section class="section-sm" data-reveal>
+                <div class="card"
+                    style="background: linear-gradient(135deg, var(--primary-50), var(--accent-50)); border: none;">
+                    <div class="flex items-center gap-4" style="flex-wrap: wrap;">
+                        <div style="font-size: 48px;">💻</div>
+                        <div>
+                            <h3 style="margin-bottom: var(--space-2);">Where Biology Meets Computing</h3>
+                            <p style="margin: 0; color: var(--gray-700);">
+                                Bioinformatics uses <strong>algorithms and databases</strong> to analyze biological
+                                data. From comparing
+                                sequences to predicting protein structures, these tools help researchers make sense of
+                                the massive
+                                amounts of data generated by modern sequencing technologies.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analysis Workflow -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-primary">The Pipeline</span>
+                    <h2>Typical Analysis Workflow</h2>
+                </div>
+
+                <div class="workflow-container">
+                    <div class="workflow-steps">
+                        <div class="workflow-step">
+                            <div class="step-circle">📊</div>
+                            <div class="step-title">1. Raw Data</div>
+                            <div class="step-desc">FASTQ files from sequencer</div>
+                        </div>
+
+                        <div class="workflow-step">
+                            <div class="step-circle">🔍</div>
+                            <div class="step-title">2. QC</div>
+                            <div class="step-desc">Check quality, trim adapters</div>
+                        </div>
+
+                        <div class="workflow-step">
+                            <div class="step-circle">🗺️</div>
+                            <div class="step-title">3. Align</div>
+                            <div class="step-desc">Map to reference genome</div>
+                        </div>
+
+                        <div class="workflow-step">
+                            <div class="step-circle">📈</div>
+                            <div class="step-title">4. Analyze</div>
+                            <div class="step-desc">Variants, expression, etc.</div>
+                        </div>
+
+                        <div class="workflow-step">
+                            <div class="step-circle">📋</div>
+                            <div class="step-title">5. Interpret</div>
+                            <div class="step-desc">Biological meaning</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Key Databases -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-accent">Data Sources</span>
+                    <h2>Essential Databases</h2>
+                </div>
+
+                <div class="database-grid">
+                    <div class="database-card">
+                        <div class="database-header ncbi">
+                            <div class="database-name">NCBI</div>
+                            <div class="database-full">National Center for Biotechnology Information</div>
+                        </div>
+                        <div class="database-body">
+                            <p class="database-desc">The hub for molecular biology data. Hosts GenBank, PubMed, and
+                                dozens of other databases.</p>
+                            <div class="database-features">
+                                <span class="db-feature">GenBank</span>
+                                <span class="db-feature">BLAST</span>
+                                <span class="db-feature">Gene</span>
+                                <span class="db-feature">PubMed</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="database-card">
+                        <div class="database-header ensembl">
+                            <div class="database-name">Ensembl</div>
+                            <div class="database-full">Genome Browser</div>
+                        </div>
+                        <div class="database-body">
+                            <p class="database-desc">Visualize and download genome annotations. Great for understanding
+                                gene structure and location.</p>
+                            <div class="database-features">
+                                <span class="db-feature">Genome Browser</span>
+                                <span class="db-feature">VEP</span>
+                                <span class="db-feature">BioMart</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="database-card">
+                        <div class="database-header uniprot">
+                            <div class="database-name">UniProt</div>
+                            <div class="database-full">Universal Protein Resource</div>
+                        </div>
+                        <div class="database-body">
+                            <p class="database-desc">Comprehensive protein sequence and function database. Swiss-Prot =
+                                curated, TrEMBL = automated.</p>
+                            <div class="database-features">
+                                <span class="db-feature">Protein Sequences</span>
+                                <span class="db-feature">Function</span>
+                                <span class="db-feature">Structure</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="database-card">
+                        <div class="database-header pdb">
+                            <div class="database-name">PDB</div>
+                            <div class="database-full">Protein Data Bank</div>
+                        </div>
+                        <div class="database-body">
+                            <p class="database-desc">3D structures of proteins and nucleic acids determined by X-ray,
+                                NMR, and cryo-EM.</p>
+                            <div class="database-features">
+                                <span class="db-feature">3D Structures</span>
+                                <span class="db-feature">Visualization</span>
+                                <span class="db-feature">Ligands</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BLAST Simulator -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-primary">Interactive Tool</span>
+                    <h2>BLAST Simulator</h2>
+                    <p class="lead">Find similar sequences in databases</p>
+                </div>
+
+                <div class="blast-simulator">
+                    <div class="blast-header">
+                        <div class="blast-logo">🔍</div>
+                        <div>
+                            <div class="blast-title">BLAST</div>
+                            <div class="blast-subtitle">Basic Local Alignment Search Tool</div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Enter Query Sequence (FASTA or plain)</label>
+                        <textarea class="sequence-input" id="querySequence" placeholder=">query_sequence
+ATGCGATCGATCGATCGATCGATCGATCGATCGATCGATCG"></textarea>
+                    </div>
+
+                    <div class="param-grid">
+                        <div class="input-group" style="margin-bottom: 0;">
+                            <label class="input-label">Program</label>
+                            <select class="param-select" id="blastProgram">
+                                <option value="blastn">blastn (nucleotide)</option>
+                                <option value="blastp">blastp (protein)</option>
+                                <option value="blastx">blastx (translated)</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group" style="margin-bottom: 0;">
+                            <label class="input-label">Database</label>
+                            <select class="param-select" id="blastDb">
+                                <option value="nr">nr (non-redundant)</option>
+                                <option value="refseq">RefSeq</option>
+                                <option value="swissprot">SwissProt</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group" style="margin-bottom: 0;">
+                            <label class="input-label">E-value threshold</label>
+                            <select class="param-select" id="evalue">
+                                <option value="0.01">0.01</option>
+                                <option value="0.001">0.001</option>
+                                <option value="1e-5">1e-5</option>
+                                <option value="1e-10">1e-10</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" id="runBlast" style="width: 100%;">🔍 Run BLAST Search</button>
+
+                    <div class="blast-results" id="blastResults">
+                        <div class="result-header">
+                            Sequences producing significant alignments:
+                        </div>
+                        <div id="resultsList">
+                            <!-- Results will be populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- File Formats -->
+            <section class="section bg-secondary"
+                style="margin: 0 calc(-50vw + 50%); padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%);"
+                data-reveal>
+                <div class="container">
+                    <div class="text-center mb-8">
+                        <span class="label text-accent">Data Formats</span>
+                        <h2>Common File Types</h2>
+                    </div>
+
+                    <div class="format-grid">
+                        <div class="format-card">
+                            <div class="format-ext">.fasta</div>
+                            <div class="format-name">FASTA</div>
+                            <div class="format-desc">Sequence data with header lines starting with &gt;</div>
+                        </div>
+
+                        <div class="format-card">
+                            <div class="format-ext">.fastq</div>
+                            <div class="format-name">FASTQ</div>
+                            <div class="format-desc">Sequencing reads with quality scores per base</div>
+                        </div>
+
+                        <div class="format-card">
+                            <div class="format-ext">.sam/.bam</div>
+                            <div class="format-name">SAM/BAM</div>
+                            <div class="format-desc">Sequence alignment data (BAM is compressed)</div>
+                        </div>
+
+                        <div class="format-card">
+                            <div class="format-ext">.vcf</div>
+                            <div class="format-name">VCF</div>
+                            <div class="format-desc">Variant calls (SNPs, indels, structural variants)</div>
+                        </div>
+
+                        <div class="format-card">
+                            <div class="format-ext">.gff/.gtf</div>
+                            <div class="format-name">GFF/GTF</div>
+                            <div class="format-desc">Gene annotations and genomic features</div>
+                        </div>
+
+                        <div class="format-card">
+                            <div class="format-ext">.bed</div>
+                            <div class="format-name">BED</div>
+                            <div class="format-desc">Genomic regions (chromosome, start, end)</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Popular Tools -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-primary">Toolbox</span>
+                    <h2>Popular Bioinformatics Tools</h2>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="tools-table">
+                        <thead>
+                            <tr>
+                                <th>Tool</th>
+                                <th>Purpose</th>
+                                <th>Type</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>BLAST</strong></td>
+                                <td>Sequence similarity search</td>
+                                <td><span class="tool-badge web">Web</span> <span class="tool-badge cli">CLI</span></td>
+                                <td>Most widely used alignment tool</td>
+                            </tr>
+                            <tr>
+                                <td><strong>BWA / Bowtie2</strong></td>
+                                <td>Read alignment to genome</td>
+                                <td><span class="tool-badge cli">CLI</span> <span class="tool-badge free">Free</span>
+                                </td>
+                                <td>Fast short-read aligners</td>
+                            </tr>
+                            <tr>
+                                <td><strong>SAMtools</strong></td>
+                                <td>Manipulate SAM/BAM files</td>
+                                <td><span class="tool-badge cli">CLI</span> <span class="tool-badge free">Free</span>
+                                </td>
+                                <td>Sort, index, view alignments</td>
+                            </tr>
+                            <tr>
+                                <td><strong>GATK</strong></td>
+                                <td>Variant calling</td>
+                                <td><span class="tool-badge cli">CLI</span> <span class="tool-badge free">Free</span>
+                                </td>
+                                <td>Industry standard for variants</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Primer3</strong></td>
+                                <td>PCR primer design</td>
+                                <td><span class="tool-badge web">Web</span> <span class="tool-badge free">Free</span>
+                                </td>
+                                <td>Design optimal primers</td>
+                            </tr>
+                            <tr>
+                                <td><strong>IGV</strong></td>
+                                <td>Genome visualization</td>
+                                <td><span class="tool-badge web">Web</span> <span class="tool-badge cli">CLI</span></td>
+                                <td>View alignments and variants</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Key Takeaways -->
+            <section class="section" data-reveal>
+                <div class="card"
+                    style="background: linear-gradient(135deg, var(--gray-900), var(--gray-800)); color: white;">
+                    <h3 style="color: white; margin-bottom: var(--space-4);">📋 Key Takeaways</h3>
+                    <div class="grid grid-cols-2" style="gap: var(--space-6);">
+                        <div>
+                            <h5 style="color: var(--accent-400);">Databases</h5>
+                            <ul style="padding-left: var(--space-5); color: var(--gray-300);">
+                                <li><strong style="color: white;">NCBI</strong> — The hub (GenBank, BLAST, PubMed)</li>
+                                <li><strong style="color: white;">Ensembl</strong> — Genome browser</li>
+                                <li><strong style="color: white;">UniProt</strong> — Protein sequences</li>
+                                <li><strong style="color: white;">PDB</strong> — 3D protein structures</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 style="color: var(--accent-400);">Key Concepts</h5>
+                            <ul style="padding-left: var(--space-5); color: var(--gray-300);">
+                                <li><strong style="color: white;">BLAST</strong> — Find similar sequences</li>
+                                <li><strong style="color: white;">E-value</strong> — Lower = better match</li>
+                                <li><strong style="color: white;">FASTQ</strong> — Sequences + quality</li>
+                                <li><strong style="color: white;">VCF</strong> — Stores variants</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module Navigation -->
+            <nav class="module-nav">
+                <a href="crispr.html" class="nav-prev">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    Previous: CRISPR/Cas9
+                </a>
+                <a href="../../simulations/index.html" class="nav-next">
+                    Next: Lab Simulations
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </a>
+            </nav>
+
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+                <p class="footer-copyright">© 2026 GeneStudy. Built for learning.</p>
+                <p class="footer-copyright">Module 3: Application & Design</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../../js/navigation.js"></script>
+    <script src="../../js/animations.js"></script>
+
+    <script>
+        // Simulated BLAST results
+        const mockResults = [
+            { gene: "Human BRCA1", accession: "NM_007294.4", identity: 98, evalue: "2e-145", desc: "BRCA1 DNA repair associated" },
+            { gene: "Mouse Brca1", accession: "NM_009764.3", identity: 85, evalue: "1e-98", desc: "BRCA1 DNA repair associated" },
+            { gene: "Rat Brca1", accession: "NM_012514.1", identity: 82, evalue: "5e-87", desc: "BRCA1 DNA repair associated" },
+            { gene: "Zebrafish brca1", accession: "NM_001045073", identity: 52, evalue: "3e-34", desc: "BRCA1 homolog" }
+        ];
+
+        document.getElementById('runBlast').addEventListener('click', () => {
+            const query = document.getElementById('querySequence').value.trim();
+
+            if (!query) {
+                alert('Please enter a sequence');
+                return;
+            }
+
+            const btn = document.getElementById('runBlast');
+            btn.disabled = true;
+            btn.textContent = '🔄 Searching...';
+
+            // Simulate search delay
+            setTimeout(() => {
+                const resultsDiv = document.getElementById('blastResults');
+                const resultsList = document.getElementById('resultsList');
+
+                resultsList.innerHTML = mockResults.map(r => `
+          <div class="result-item">
+            <div class="result-row">
+              <span class="result-gene">${r.gene}</span>
+              <span class="result-score">E-value: ${r.evalue}</span>
+            </div>
+            <div class="result-row">
+              <span style="color: var(--gray-500); font-size: 14px;">${r.accession} — ${r.desc}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: var(--space-3);">
+              <span style="font-size: 12px; color: var(--gray-500);">Identity:</span>
+              <div class="identity-bar" style="flex: 1;">
+                <div class="identity-fill" style="width: ${r.identity}%;"></div>
+              </div>
+              <span style="font-size: 12px; font-weight: bold;">${r.identity}%</span>
+            </div>
+          </div>
+        `).join('');
+
+                resultsDiv.classList.add('visible');
+                btn.disabled = false;
+                btn.textContent = '🔍 Run BLAST Search';
+            }, 1500);
+        });
+    </script>
+</body>
+
+</html>

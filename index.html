@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="A study companion for the Genetic Engineering course. Interactive visualizations and simulations to help understand concepts.">
+  <title>GeneStudy | Genetic Engineering Course Companion</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/typography.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/main.css">
+
+  <!-- Preconnect to Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <style>
+    /* Simplified Index Page Styles */
+
+    .course-index {
+      padding: var(--space-8) 0 var(--space-16);
+    }
+
+    .module-section {
+      margin-bottom: var(--space-10);
+    }
+
+    .module-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+      padding-bottom: var(--space-3);
+      border-bottom: 2px solid var(--gray-200);
+    }
+
+    .module-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      color: white;
+    }
+
+    .module-badge.m1 {
+      background: linear-gradient(135deg, #3B6EF6, #2952CC);
+    }
+
+    .module-badge.m2 {
+      background: linear-gradient(135deg, #14B8A6, #0D9488);
+    }
+
+    .module-badge.m3 {
+      background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+    }
+
+    .module-info h3 {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      margin-bottom: var(--space-1);
+    }
+
+    .module-info p {
+      color: var(--gray-500);
+      font-size: var(--text-sm);
+    }
+
+    .page-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .page-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-100);
+      text-decoration: none;
+      color: inherit;
+      transition: all var(--transition-fast);
+    }
+
+    .page-link:hover {
+      border-color: var(--primary-300);
+      background: var(--primary-50);
+      transform: translateX(4px);
+    }
+
+    .page-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .page-title {
+      font-weight: var(--font-medium);
+    }
+
+    .page-arrow {
+      margin-left: auto;
+      color: var(--gray-400);
+    }
+
+    /* Lab Sims Section */
+    .lab-sims-section {
+      background: var(--gray-900);
+      color: white;
+      padding: var(--space-4);
+      border-radius: var(--radius-xl);
+      margin-top: var(--space-8);
+    }
+
+    .lab-sims-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+
+    .lab-sims-title {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .lab-sims-title h3 {
+      color: white;
+      margin: 0;
+    }
+
+    .lab-sims-btn {
+      padding: var(--space-2) var(--space-4);
+      background: var(--accent-500);
+      color: white;
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      font-weight: var(--font-medium);
+      font-size: var(--text-sm);
+      transition: background var(--transition-fast);
+    }
+
+    .lab-sims-btn:hover {
+      background: var(--accent-600);
+    }
+
+    /* Disclaimer */
+    .disclaimer {
+      background: var(--gray-100);
+      border-left: 4px solid var(--warning);
+      padding: var(--space-4);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      margin-top: var(--space-6);
+    }
+
+    .disclaimer p {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--gray-600);
+    }
+
+    .disclaimer strong {
+      color: var(--gray-800);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="20" r="18" stroke="url(#logo-gradient)" stroke-width="2" fill="none" />
+          <path d="M12 10 Q20 20, 12 30 M28 10 Q20 20, 28 30" stroke="url(#logo-gradient)" stroke-width="2"
+            fill="none" />
+          <circle cx="12" cy="14" r="3" fill="#3B6EF6" />
+          <circle cx="28" cy="14" r="3" fill="#14B8A6" />
+          <circle cx="12" cy="26" r="3" fill="#14B8A6" />
+          <circle cx="28" cy="26" r="3" fill="#3B6EF6" />
+          <defs>
+            <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#3B6EF6" />
+              <stop offset="100%" stop-color="#14B8A6" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>GeneStudy</span>
+      </a>
+
+      <nav class="nav">
+        <a href="modules/module-1/dna-extraction.html" class="nav-link">Module 1</a>
+        <a href="modules/module-2/gel-electrophoresis.html" class="nav-link">Module 2</a>
+        <a href="modules/module-3/gene-therapy.html" class="nav-link">Module 3</a>
+        <a href="simulations/index.html" class="nav-link">Lab Sims</a>
+      </nav>
+
+      <button class="menu-toggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer">
+    <nav class="mobile-nav">
+      <a href="modules/module-1/dna-extraction.html" class="mobile-nav-link">Module 1</a>
+      <a href="modules/module-2/gel-electrophoresis.html" class="mobile-nav-link">Module 2</a>
+      <a href="modules/module-3/gene-therapy.html" class="mobile-nav-link">Module 3</a>
+      <a href="simulations/index.html" class="mobile-nav-link">Lab Sims</a>
+    </nav>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content" data-reveal>
+        <span class="hero-badge">
+          📚 Genetic Engineering Course
+        </span>
+
+        <h1 class="hero-title">
+          <span class="gradient-text">GeneStudy</span> — Your Course Companion
+        </h1>
+
+        <p class="hero-description">
+          Interactive visualizations, step-by-step diagrams, and practice simulations to help you
+          understand genetic engineering concepts more easily.
+        </p>
+
+        <div class="disclaimer">
+          <p>
+            <strong>⚠️ Note:</strong> This platform is a supplementary study tool — not a replacement for
+            the official course materials, lectures, or textbooks. Use it alongside your main resources
+            to enhance understanding.
+          </p>
+        </div>
+
+        <div class="hero-actions" style="margin-top: var(--space-6);">
+          <a href="#course-index" class="btn btn-primary btn-lg">
+            Browse Topics
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <polyline points="19 12 12 19 5 12"></polyline>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- DNA Helix Visual -->
+    <div class="hero-visual">
+      <div class="dna-container"></div>
+    </div>
+  </section>
+
+  <!-- Course Index -->
+  <section id="course-index" class="course-index">
+    <div class="container">
+      <div class="text-center mb-8" data-reveal>
+        <h2>Course Index</h2>
+        <p class="lead">All topics organized by module</p>
+      </div>
+
+      <!-- Module 1 -->
+      <div class="module-section" data-reveal>
+        <div class="module-header">
+          <div class="module-badge m1">1</div>
+          <div class="module-info">
+            <h3>The Foundation</h3>
+            <p>DNA preparation, quality assessment, and amplification techniques</p>
+          </div>
+        </div>
+        <div class="page-list">
+          <a href="modules/module-1/dna-extraction.html" class="page-link">
+            <span class="page-icon">🧫</span>
+            <span class="page-title">DNA Extraction</span>
+            <span class="page-arrow">→</span>
+          </a>
+          <a href="modules/module-1/quality-control.html" class="page-link">
+            <span class="page-icon">📊</span>
+            <span class="page-title">Quality Control</span>
+            <span class="page-arrow">→</span>
+          </a>
+          <a href="modules/module-1/amplification.html" class="page-link">
+            <span class="page-icon">🔄</span>
+            <span class="page-title">Amplification (PCR)</span>
+            <span class="page-arrow">→</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Module 2 -->
+      <div class="module-section" data-reveal>
+        <div class="module-header">
+          <div class="module-badge m2">2</div>
+          <div class="module-info">
+            <h3>Analysis & Sequencing</h3>
+            <p>Separation, detection, and sequencing technologies</p>
+          </div>
+        </div>
+        <div class="page-list">
+          <a href="modules/module-2/gel-electrophoresis.html" class="page-link">
+            <span class="page-icon">⚡</span>
+            <span class="page-title">Gel Electrophoresis</span>
+            <span class="page-arrow">→</span>
+          </a>
+          <a href="modules/module-2/blotting.html" class="page-link">
+            <span class="page-icon">📋</span>
+            <span class="page-title">Blotting Techniques</span>
+            <span class="page-arrow">→</span>
+          </a>
+          <a href="modules/module-2/sequencing.html" class="page-link">
+            <span class="page-icon">🔬</span>
+            <span class="page-title">DNA Sequencing</span>
+            <span class="page-arrow">→</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Module 3 -->
+      <div class="module-section" data-reveal>
+        <div class="module-header">
+          <div class="module-badge m3">3</div>
+          <div class="module-info">
+            <h3>Application & Design</h3>
+            <p>Gene therapy, CRISPR editing, and bioinformatics</p>
+          </div>
+        </div>
+        <div class="page-list">
+          <a href="modules/module-3/gene-therapy.html" class="page-link">
+            <span class="page-icon">💊</span>
+            <span class="page-title">Gene Therapy</span>
+            <span class="page-arrow">→</span>
+          </a>
+          <a href="modules/module-3/crispr.html" class="page-link">
+            <span class="page-icon">✂️</span>
+            <span class="page-title">CRISPR/Cas9</span>
+            <span class="page-arrow">→</span>
+          </a>
+          <a href="modules/module-3/bioinformatics.html" class="page-link">
+            <span class="page-icon">💻</span>
+            <span class="page-title">Bioinformatics</span>
+            <span class="page-arrow">→</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Lab Simulations -->
+      <div class="lab-sims-section" data-reveal>
+        <div class="lab-sims-header">
+          <div class="lab-sims-title">
+            <span style="font-size: 32px;">🔬</span>
+            <div>
+              <h3>Lab Simulations</h3>
+              <p style="color: var(--gray-400); font-size: var(--text-sm); margin: 0;">Practice lab techniques virtually
+              </p>
+            </div>
+          </div>
+          <a href="simulations/index.html" class="lab-sims-btn">Open Lab Sims →</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="logo">
+            <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="20" cy="20" r="18" stroke="url(#footer-logo-gradient)" stroke-width="2" fill="none" />
+              <path d="M12 10 Q20 20, 12 30 M28 10 Q20 20, 28 30" stroke="url(#footer-logo-gradient)" stroke-width="2"
+                fill="none" />
+              <circle cx="12" cy="14" r="3" fill="#3B6EF6" />
+              <circle cx="28" cy="14" r="3" fill="#14B8A6" />
+              <circle cx="12" cy="26" r="3" fill="#14B8A6" />
+              <circle cx="28" cy="26" r="3" fill="#3B6EF6" />
+              <defs>
+                <linearGradient id="footer-logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3B6EF6" />
+                  <stop offset="100%" stop-color="#14B8A6" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <span>GeneStudy</span>
+          </a>
+          <p class="footer-description">
+            A supplementary study tool for the Genetic Engineering course.
+            Visualizations and simulations to make concepts clearer.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Module 1</h4>
+          <nav class="footer-links">
+            <a href="modules/module-1/dna-extraction.html" class="footer-link">DNA Extraction</a>
+            <a href="modules/module-1/quality-control.html" class="footer-link">Quality Control</a>
+            <a href="modules/module-1/amplification.html" class="footer-link">Amplification</a>
+          </nav>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Module 2</h4>
+          <nav class="footer-links">
+            <a href="modules/module-2/gel-electrophoresis.html" class="footer-link">Gel Electrophoresis</a>
+            <a href="modules/module-2/blotting.html" class="footer-link">Blotting Techniques</a>
+            <a href="modules/module-2/sequencing.html" class="footer-link">Sequencing</a>
+          </nav>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Module 3</h4>
+          <nav class="footer-links">
+            <a href="modules/module-3/gene-therapy.html" class="footer-link">Gene Therapy</a>
+            <a href="modules/module-3/crispr.html" class="footer-link">CRISPR/Cas9</a>
+            <a href="modules/module-3/bioinformatics.html" class="footer-link">Bioinformatics</a>
+          </nav>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Resources</h4>
+          <nav class="footer-links">
+            <a href="simulations/index.html" class="footer-link">Lab Simulations</a>
+            <a href="simulations/pipetting.html" class="footer-link">Pipetting Practice</a>
+            <a href="simulations/gel-loading.html" class="footer-link">Gel Loading</a>
+            <a href="simulations/sequence-analysis.html" class="footer-link">Sequence Analysis</a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copyright">
+          Made with 🧬 for science students everywhere.
+        </p>
+        <p class="footer-copyright">
+          by <a href="https://www.linkedin.com/in/ahmed-harfoush-109a29241/" target="_blank" rel="noopener"
+            style="color: var(--primary-500); text-decoration: none;">Ahmed Harfoush</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/navigation.js"></script>
+  <script src="js/animations.js"></script>
+</body>
+
+</html>

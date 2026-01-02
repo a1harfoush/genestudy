@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive lab simulations for hands-on genetic engineering practice.">
+    <title>Lab Simulations | GeneStudy</title>
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
+
+    <link rel="stylesheet" href="../css/reset.css">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/typography.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/main.css">
+
+    <style>
+        /* Lab Simulations Hub Styles */
+
+        .sim-hero {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            padding: var(--space-16) 0;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sim-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%233B6EF6' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .sim-hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .sim-hero h1 {
+            font-size: var(--text-5xl);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-4);
+            background: linear-gradient(135deg, #fff 0%, var(--accent-300) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sim-hero p {
+            font-size: var(--text-xl);
+            color: var(--gray-300);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Simulation Cards Grid */
+        .sim-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: var(--space-8);
+            margin-top: var(--space-8);
+        }
+
+        .sim-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-2xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+            transition: all var(--transition-base);
+            position: relative;
+        }
+
+        .sim-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .sim-card-image {
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 72px;
+            position: relative;
+        }
+
+        .sim-card-image.pipetting {
+            background: linear-gradient(135deg, #3B6EF6 0%, #2952CC 100%);
+        }
+
+        .sim-card-image.gel {
+            background: linear-gradient(135deg, #14B8A6 0%, #0D9488 100%);
+        }
+
+        .sim-card-image.sequence {
+            background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+        }
+
+        .sim-card-image.pcr {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        }
+
+        .sim-difficulty {
+            position: absolute;
+            top: var(--space-3);
+            right: var(--space-3);
+            padding: var(--space-1) var(--space-3);
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            font-weight: var(--font-bold);
+            text-transform: uppercase;
+            color: white;
+        }
+
+        .sim-difficulty.beginner {
+            background: var(--success);
+        }
+
+        .sim-difficulty.intermediate {
+            background: var(--warning);
+        }
+
+        .sim-difficulty.advanced {
+            background: var(--error);
+        }
+
+        .sim-card-body {
+            padding: var(--space-6);
+        }
+
+        .sim-card-title {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-2);
+        }
+
+        .sim-card-desc {
+            color: var(--gray-600);
+            margin-bottom: var(--space-4);
+        }
+
+        .sim-card-meta {
+            display: flex;
+            gap: var(--space-4);
+            margin-bottom: var(--space-4);
+            font-size: var(--text-sm);
+            color: var(--gray-500);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+        }
+
+        .sim-card-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+            margin-bottom: var(--space-4);
+        }
+
+        .skill-tag {
+            background: var(--gray-100);
+            padding: var(--space-1) var(--space-2);
+            border-radius: var(--radius-md);
+            font-size: var(--text-xs);
+            color: var(--gray-600);
+        }
+
+        .sim-card-btn {
+            width: 100%;
+            padding: var(--space-3);
+            background: var(--primary-500);
+            color: white;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-weight: var(--font-semibold);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+        }
+
+        .sim-card-btn:hover {
+            background: var(--primary-600);
+        }
+
+        /* Stats Section */
+        .stats-section {
+            background: linear-gradient(135deg, var(--gray-900), var(--gray-800));
+            padding: var(--space-12) 0;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-6);
+            text-align: center;
+        }
+
+        .stat-item {
+            padding: var(--space-4);
+        }
+
+        .stat-number {
+            font-size: var(--text-4xl);
+            font-weight: var(--font-bold);
+            background: linear-gradient(135deg, var(--primary-400), var(--accent-400));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: var(--text-sm);
+            color: var(--gray-400);
+            margin-top: var(--space-2);
+        }
+
+        /* Why Practice Section */
+        .why-section {
+            padding: var(--space-16) 0;
+        }
+
+        .why-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-8);
+        }
+
+        .why-card {
+            text-align: center;
+            padding: var(--space-6);
+        }
+
+        .why-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-4);
+        }
+
+        .why-title {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-3);
+        }
+
+        .why-desc {
+            color: var(--gray-600);
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .why-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sim-hero h1 {
+                font-size: var(--text-3xl);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="../index.html" class="logo">
+                <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="url(#logo-gradient)" stroke-width="2" fill="none" />
+                    <path d="M12 10 Q20 20, 12 30 M28 10 Q20 20, 28 30" stroke="url(#logo-gradient)" stroke-width="2"
+                        fill="none" />
+                    <circle cx="12" cy="14" r="3" fill="#3B6EF6" />
+                    <circle cx="28" cy="14" r="3" fill="#14B8A6" />
+                    <circle cx="12" cy="26" r="3" fill="#14B8A6" />
+                    <circle cx="28" cy="26" r="3" fill="#3B6EF6" />
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#3B6EF6" />
+                            <stop offset="100%" stop-color="#14B8A6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>GeneStudy</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../modules/module-1/dna-extraction.html" class="nav-link">Module 1</a>
+                <a href="../modules/module-2/gel-electrophoresis.html" class="nav-link">Module 2</a>
+                <a href="../modules/module-3/gene-therapy.html" class="nav-link">Module 3</a>
+                <a href="index.html" class="nav-link active">Lab Sims</a>
+            </nav>
+
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="sim-hero">
+        <div class="container sim-hero-content">
+            <h1>🔬 Lab Simulations</h1>
+            <p>Practice lab techniques in a safe, virtual environment. Build skills before entering the real lab!</p>
+        </div>
+    </section>
+
+    <!-- Simulations Grid -->
+    <section class="section">
+        <div class="container">
+            <div class="text-center mb-8">
+                <span class="label text-primary">Interactive Labs</span>
+                <h2>Choose Your Simulation</h2>
+            </div>
+
+            <div class="sim-grid">
+                <!-- Pipetting Practice -->
+                <div class="sim-card">
+                    <div class="sim-card-image pipetting">
+                        💧
+                        <span class="sim-difficulty beginner">Beginner</span>
+                    </div>
+                    <div class="sim-card-body">
+                        <h3 class="sim-card-title">Pipetting Practice</h3>
+                        <p class="sim-card-desc">Master the micropipette — the most essential lab skill. Learn proper
+                            technique and volume accuracy.</p>
+                        <div class="sim-card-meta">
+                            <div class="meta-item">⏱️ 10 min</div>
+                            <div class="meta-item">📊 Score-based</div>
+                        </div>
+                        <div class="sim-card-skills">
+                            <span class="skill-tag">Volume accuracy</span>
+                            <span class="skill-tag">Tip handling</span>
+                            <span class="skill-tag">Technique</span>
+                        </div>
+                        <a href="pipetting.html" class="sim-card-btn">
+                            ▶ Start Simulation
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Gel Loading -->
+                <div class="sim-card">
+                    <div class="sim-card-image gel">
+                        🧫
+                        <span class="sim-difficulty intermediate">Intermediate</span>
+                    </div>
+                    <div class="sim-card-body">
+                        <h3 class="sim-card-title">Gel Loading Practice</h3>
+                        <p class="sim-card-desc">Load samples into an agarose gel without piercing the well. Steady
+                            hands required!</p>
+                        <div class="sim-card-meta">
+                            <div class="meta-item">⏱️ 15 min</div>
+                            <div class="meta-item">📊 Score-based</div>
+                        </div>
+                        <div class="sim-card-skills">
+                            <span class="skill-tag">Precision</span>
+                            <span class="skill-tag">Sample loading</span>
+                            <span class="skill-tag">Well targeting</span>
+                        </div>
+                        <a href="gel-loading.html" class="sim-card-btn">
+                            ▶ Start Simulation
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Sequence Analysis -->
+                <div class="sim-card">
+                    <div class="sim-card-image sequence">
+                        📊
+                        <span class="sim-difficulty intermediate">Intermediate</span>
+                    </div>
+                    <div class="sim-card-body">
+                        <h3 class="sim-card-title">Sequence Analysis</h3>
+                        <p class="sim-card-desc">Analyze DNA sequences, find ORFs, translate to protein, and identify
+                            mutations.</p>
+                        <div class="sim-card-meta">
+                            <div class="meta-item">⏱️ 20 min</div>
+                            <div class="meta-item">🧩 Problem-solving</div>
+                        </div>
+                        <div class="sim-card-skills">
+                            <span class="skill-tag">Sequence reading</span>
+                            <span class="skill-tag">Translation</span>
+                            <span class="skill-tag">ORF finding</span>
+                        </div>
+                        <a href="sequence-analysis.html" class="sim-card-btn">
+                            ▶ Start Simulation
+                        </a>
+                    </div>
+                </div>
+
+                <!-- PCR Setup -->
+                <div class="sim-card">
+                    <div class="sim-card-image pcr">
+                        🔥
+                        <span class="sim-difficulty advanced">Advanced</span>
+                    </div>
+                    <div class="sim-card-body">
+                        <h3 class="sim-card-title">PCR Setup Challenge</h3>
+                        <p class="sim-card-desc">Set up a PCR reaction correctly — calculate volumes, add components,
+                            and avoid contamination.</p>
+                        <div class="sim-card-meta">
+                            <div class="meta-item">⏱️ 25 min</div>
+                            <div class="meta-item">🎯 Scenario-based</div>
+                        </div>
+                        <div class="sim-card-skills">
+                            <span class="skill-tag">Calculations</span>
+                            <span class="skill-tag">Sterile technique</span>
+                            <span class="skill-tag">Troubleshooting</span>
+                        </div>
+                        <a href="pcr-setup.html" class="sim-card-btn">
+                            ▶ Start Simulation
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">Interactive Simulations</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">12+</div>
+                    <div class="stat-label">Skills Covered</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">∞</div>
+                    <div class="stat-label">Practice Attempts</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Risk of Injury</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Practice Section -->
+    <section class="why-section">
+        <div class="container">
+            <div class="text-center mb-8">
+                <span class="label text-accent">Benefits</span>
+                <h2>Why Virtual Lab Practice?</h2>
+            </div>
+
+            <div class="why-grid">
+                <div class="why-card">
+                    <div class="why-icon">🎯</div>
+                    <h3 class="why-title">Build Muscle Memory</h3>
+                    <p class="why-desc">Repetitive practice builds the fine motor skills needed for precision lab work
+                        without wasting expensive reagents.</p>
+                </div>
+
+                <div class="why-card">
+                    <div class="why-icon">💡</div>
+                    <h3 class="why-title">Learn From Mistakes</h3>
+                    <p class="why-desc">In a virtual lab, mistakes are learning opportunities. Spill a sample? No
+                        problem — just try again!</p>
+                </div>
+
+                <div class="why-card">
+                    <div class="why-icon">🚀</div>
+                    <h3 class="why-title">Prepare for the Real Lab</h3>
+                    <p class="why-desc">Students who practice virtually show faster skill acquisition when they enter
+                        actual laboratory settings.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+                <p class="footer-copyright">© 2026 GeneStudy. Built for learning.</p>
+                <p class="footer-copyright">Lab Simulations Hub</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../js/navigation.js"></script>
+    <script src="../js/animations.js"></script>
+</body>
+
+</html>

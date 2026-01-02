@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Learn DNA quality control techniques - DPA test for qualitative detection and UV spectrophotometry for concentration and purity measurement.">
+    <title>Quality Control | Module 1 | GeneStudy</title>
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
+
+    <link rel="stylesheet" href="../../css/reset.css">
+    <link rel="stylesheet" href="../../css/variables.css">
+    <link rel="stylesheet" href="../../css/typography.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/main.css">
+
+    <style>
+        /* Quality Control Page Styles */
+        .test-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--gray-100);
+        }
+
+        /* DPA Test Tube */
+        .dpa-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-8);
+            flex-wrap: wrap;
+        }
+
+        .test-tube-wrapper {
+            position: relative;
+            width: 120px;
+            height: 280px;
+        }
+
+        .test-tube-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .tube-liquid {
+            transition: fill 0.8s ease;
+        }
+
+        .reagent-slider {
+            width: 200px;
+        }
+
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-4);
+        }
+
+        .slider-label {
+            font-weight: var(--font-semibold);
+            color: var(--gray-700);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: var(--radius-full);
+            background: var(--gray-200);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-500);
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: transform var(--transition-fast);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .result-badge {
+            font-size: var(--text-lg);
+            padding: var(--space-3) var(--space-6);
+            border-radius: var(--radius-full);
+            font-weight: var(--font-bold);
+            transition: all 0.5s ease;
+        }
+
+        .result-badge.positive {
+            background: var(--success-light);
+            color: var(--success-dark);
+        }
+
+        .result-badge.negative {
+            background: var(--gray-100);
+            color: var(--gray-500);
+        }
+
+        /* UV Spectrophotometer */
+        .spectrophotometer {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            color: white;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .spectro-display {
+            background: #0a0a15;
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            margin-bottom: var(--space-6);
+            border: 2px solid #2a2a4a;
+        }
+
+        .display-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-3) 0;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .display-row:last-child {
+            border-bottom: none;
+        }
+
+        .display-label {
+            font-family: var(--font-mono);
+            color: #888;
+            font-size: var(--text-sm);
+        }
+
+        .display-value {
+            font-family: var(--font-mono);
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+        }
+
+        .display-value.concentration {
+            color: var(--accent-400);
+        }
+
+        .display-value.purity {
+            color: var(--primary-400);
+        }
+
+        .spectro-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-4);
+        }
+
+        .spectro-input-group label {
+            display: block;
+            font-size: var(--text-sm);
+            color: #aaa;
+            margin-bottom: var(--space-2);
+        }
+
+        .spectro-input {
+            width: 100%;
+            padding: var(--space-3);
+            background: #0a0a15;
+            border: 2px solid #3a3a5a;
+            border-radius: var(--radius-md);
+            color: white;
+            font-family: var(--font-mono);
+            font-size: var(--text-lg);
+            text-align: center;
+        }
+
+        .spectro-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(59, 110, 246, 0.2);
+        }
+
+        /* Purity Indicator */
+        .purity-indicator {
+            margin-top: var(--space-6);
+            padding: var(--space-4);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .purity-indicator.pure {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.1));
+            border: 2px solid var(--success);
+        }
+
+        .purity-indicator.protein {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
+            border: 2px solid var(--warning);
+        }
+
+        .purity-indicator.rna {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1));
+            border: 2px solid var(--error);
+        }
+
+        .purity-indicator.neutral {
+            background: rgba(100, 100, 120, 0.2);
+            border: 2px solid #4a4a6a;
+        }
+
+        .purity-icon {
+            font-size: 32px;
+            margin-bottom: var(--space-2);
+        }
+
+        .purity-text {
+            font-weight: var(--font-bold);
+            font-size: var(--text-lg);
+        }
+
+        .purity-subtext {
+            font-size: var(--text-sm);
+            color: #aaa;
+            margin-top: var(--space-1);
+        }
+
+        /* Formula Cards */
+        .formula-card {
+            background: linear-gradient(135deg, var(--primary-50), var(--accent-50));
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            text-align: center;
+            border: 2px solid var(--primary-100);
+        }
+
+        .formula-title {
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: var(--space-3);
+        }
+
+        .formula-expression {
+            font-family: var(--font-mono);
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+            color: var(--gray-900);
+        }
+
+        .formula-result {
+            margin-top: var(--space-3);
+            font-size: var(--text-sm);
+            color: var(--gray-600);
+        }
+
+        /* Comparison Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: var(--space-4);
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: var(--space-4);
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .comparison-table th {
+            background: var(--gray-50);
+            font-weight: var(--font-semibold);
+            color: var(--gray-700);
+        }
+
+        .comparison-table tr:hover {
+            background: var(--gray-50);
+        }
+
+        /* Module Navigation */
+        .module-nav {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-6) 0;
+            border-top: 1px solid var(--gray-200);
+            margin-top: var(--space-12);
+        }
+
+        .nav-prev,
+        .nav-next {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--gray-600);
+            font-weight: var(--font-medium);
+            transition: color var(--transition-fast);
+        }
+
+        .nav-prev:hover,
+        .nav-next:hover {
+            color: var(--primary-500);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="../../index.html" class="logo">
+                <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="url(#logo-gradient)" stroke-width="2" fill="none" />
+                    <path d="M12 10 Q20 20, 12 30 M28 10 Q20 20, 28 30" stroke="url(#logo-gradient)" stroke-width="2"
+                        fill="none" />
+                    <circle cx="12" cy="14" r="3" fill="#3B6EF6" />
+                    <circle cx="28" cy="14" r="3" fill="#14B8A6" />
+                    <circle cx="12" cy="26" r="3" fill="#14B8A6" />
+                    <circle cx="28" cy="26" r="3" fill="#3B6EF6" />
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#3B6EF6" />
+                            <stop offset="100%" stop-color="#14B8A6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>GeneStudy</span>
+            </a>
+
+            <nav class="nav">
+                <a href="dna-extraction.html" class="nav-link active">Module 1</a>
+                <a href="../module-2/gel-electrophoresis.html" class="nav-link">Module 2</a>
+                <a href="../module-3/gene-therapy.html" class="nav-link">Module 3</a>
+                <a href="../../simulations/index.html" class="nav-link">Lab Sims</a>
+            </nav>
+
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-drawer">
+        <nav class="mobile-nav">
+            <a href="dna-extraction.html" class="mobile-nav-link">DNA Extraction</a>
+            <a href="quality-control.html" class="mobile-nav-link">Quality Control</a>
+            <a href="amplification.html" class="mobile-nav-link">Amplification</a>
+        </nav>
+    </div>
+
+    <!-- Page Content -->
+    <div class="page-wrapper">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="container">
+                <nav class="breadcrumbs" style="justify-content: center;">
+                    <a href="../../index.html">Home</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <a href="dna-extraction.html">Module 1</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Quality Control</span>
+                </nav>
+                <h1 class="page-title">Quality Control</h1>
+                <p class="page-subtitle">Is the DNA good? Measuring presence, concentration, and purity.</p>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="container">
+
+            <!-- Introduction -->
+            <section class="section-sm" data-reveal>
+                <div class="card"
+                    style="background: linear-gradient(135deg, var(--primary-50), var(--accent-50)); border: none;">
+                    <div class="flex items-center gap-4" style="flex-wrap: wrap;">
+                        <div style="font-size: 48px;">🔬</div>
+                        <div>
+                            <h3 style="margin-bottom: var(--space-2);">Did the Extraction Work?</h3>
+                            <p style="margin: 0; color: var(--gray-700);">
+                                You have liquid in a tube. But is it actually DNA? Is it pure enough for your
+                                experiments?
+                                Quality control answers these critical questions before you proceed.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Test A: DPA Test -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-primary">Test A: Qualitative</span>
+                    <h2>Diphenylamine (DPA) Test</h2>
+                    <p class="lead">A quick "yes or no" test for DNA presence</p>
+                </div>
+
+                <div class="test-card">
+                    <div class="grid grid-cols-2" style="gap: var(--space-8); align-items: center;">
+                        <div>
+                            <h4>How It Works</h4>
+                            <p>Chemical hydrolysis converts deoxyribose (the sugar in DNA) to furfural. When
+                                diphenylamine reacts with furfural, it produces a characteristic <strong>blue
+                                    color</strong>.</p>
+
+                            <div class="card mt-4"
+                                style="background: var(--primary-50); border-left: 4px solid var(--primary-500);">
+                                <h5 style="color: var(--primary-600); margin-bottom: var(--space-2);">🧪 The Chemistry
+                                </h5>
+                                <p style="margin: 0; font-size: var(--text-sm); color: var(--gray-700);">
+                                    Deoxyribose → (Acid hydrolysis) → ω-hydroxylevulinyl aldehyde → (DPA) → <strong>Blue
+                                        chromophore</strong>
+                                </p>
+                            </div>
+
+                            <div class="mt-6">
+                                <h5>Interpretation</h5>
+                                <table class="comparison-table">
+                                    <tr>
+                                        <td><span class="badge badge-primary">Blue Color</span></td>
+                                        <td>DNA is present ✓</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge badge-gray">No Color Change</span></td>
+                                        <td>No DNA detected</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="dpa-container">
+                            <div class="test-tube-wrapper">
+                                <svg class="test-tube-svg" viewBox="0 0 100 240">
+                                    <defs>
+                                        <linearGradient id="tubeGlass" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#e0e0e0" />
+                                            <stop offset="50%" stop-color="#f5f5f5" />
+                                            <stop offset="100%" stop-color="#e0e0e0" />
+                                        </linearGradient>
+                                        <linearGradient id="liquidClear" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" stop-color="#f0f0f0" />
+                                            <stop offset="100%" stop-color="#e5e5e5" />
+                                        </linearGradient>
+                                        <linearGradient id="liquidBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" stop-color="#3B6EF6" />
+                                            <stop offset="100%" stop-color="#2952CC" />
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- Tube body -->
+                                    <path d="M25 20 L25 180 Q25 220 50 220 Q75 220 75 180 L75 20" fill="url(#tubeGlass)"
+                                        stroke="#ccc" stroke-width="2" />
+
+                                    <!-- Tube rim -->
+                                    <ellipse cx="50" cy="20" rx="27" ry="8" fill="#ddd" stroke="#ccc"
+                                        stroke-width="2" />
+
+                                    <!-- Liquid -->
+                                    <path id="dpaLiquid" d="M28 60 L28 175 Q28 210 50 210 Q72 210 72 175 L72 60 Z"
+                                        fill="url(#liquidClear)" class="tube-liquid" />
+
+                                    <!-- Bubbles (animated) -->
+                                    <g id="bubbles" opacity="0">
+                                        <circle cx="40" cy="150" r="3" fill="rgba(255,255,255,0.6)">
+                                            <animate attributeName="cy" values="150;80;150" dur="2s"
+                                                repeatCount="indefinite" />
+                                        </circle>
+                                        <circle cx="55" cy="170" r="2" fill="rgba(255,255,255,0.5)">
+                                            <animate attributeName="cy" values="170;90;170" dur="2.5s"
+                                                repeatCount="indefinite" />
+                                        </circle>
+                                        <circle cx="60" cy="140" r="2.5" fill="rgba(255,255,255,0.6)">
+                                            <animate attributeName="cy" values="140;70;140" dur="1.8s"
+                                                repeatCount="indefinite" />
+                                        </circle>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <div class="slider-container">
+                                <label class="slider-label" for="reagentSlider">Add DPA Reagent</label>
+                                <input type="range" id="reagentSlider" class="reagent-slider" min="0" max="100"
+                                    value="0">
+                                <div class="result-badge negative" id="dpaResult">Add Reagent →</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Test B: UV Spectrophotometry -->
+            <section class="section bg-secondary"
+                style="margin: 0 calc(-50vw + 50%); padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%);"
+                data-reveal>
+                <div class="container">
+                    <div class="text-center mb-8">
+                        <span class="label text-accent">Test B: Quantitative</span>
+                        <h2>UV Spectrophotometry</h2>
+                        <p class="lead">Measuring concentration and purity with UV light</p>
+                    </div>
+
+                    <div class="grid grid-cols-2" style="gap: var(--space-8); align-items: start;">
+                        <!-- Theory Card -->
+                        <div>
+                            <div class="card mb-6">
+                                <h4>How It Works</h4>
+                                <p>A spectrophotometer shoots UV light through your sample and measures how much is
+                                    absorbed at specific wavelengths.</p>
+
+                                <div class="grid grid-cols-2 mt-4" style="gap: var(--space-4);">
+                                    <div class="formula-card">
+                                        <div class="formula-title">DNA Absorbs At</div>
+                                        <div class="formula-expression" style="color: var(--primary-500);">260 nm</div>
+                                        <div class="formula-result">(A260)</div>
+                                    </div>
+
+                                    <div class="formula-card">
+                                        <div class="formula-title">Protein Absorbs At</div>
+                                        <div class="formula-expression" style="color: var(--warning);">280 nm</div>
+                                        <div class="formula-result">(A280)</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <h4>🏆 The Golden Formulas</h4>
+
+                                <div class="formula-card mt-4 mb-4">
+                                    <div class="formula-title">Concentration</div>
+                                    <div class="formula-expression">A260 × 50 = μg/μL</div>
+                                    <div class="formula-result">For double-stranded DNA</div>
+                                </div>
+
+                                <div class="formula-card">
+                                    <div class="formula-title">Purity Ratio</div>
+                                    <div class="formula-expression">A260 ÷ A280</div>
+                                    <div class="formula-result">Target: 1.7 - 2.0</div>
+                                </div>
+
+                                <table class="comparison-table mt-6">
+                                    <thead>
+                                        <tr>
+                                            <th>Ratio</th>
+                                            <th>Interpretation</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong style="color: var(--success);">1.7 - 2.0</strong></td>
+                                            <td>✓ Pure DNA</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong style="color: var(--warning);">
+                                                    < 1.6</strong>
+                                            </td>
+                                            <td>⚠ Protein contamination</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong style="color: var(--error);">> 2.0</strong></td>
+                                            <td>⚠ RNA contamination</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Spectrophotometer -->
+                        <div class="spectrophotometer uv-calculator">
+                            <div
+                                style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4);">
+                                <div
+                                    style="width: 12px; height: 12px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite;">
+                                </div>
+                                <span style="font-weight: var(--font-semibold);">UV-Vis Spectrophotometer</span>
+                            </div>
+
+                            <div class="spectro-display">
+                                <div class="display-row">
+                                    <span class="display-label">CONCENTRATION</span>
+                                    <span class="display-value concentration" data-result="concentration">— μg/μL</span>
+                                </div>
+                                <div class="display-row">
+                                    <span class="display-label">PURITY (A260/A280)</span>
+                                    <span class="display-value purity" data-result="purity">—</span>
+                                </div>
+                            </div>
+
+                            <div class="spectro-inputs">
+                                <div class="spectro-input-group">
+                                    <label for="a260">A260 Reading</label>
+                                    <input type="number" id="a260" class="spectro-input" data-input="a260"
+                                        placeholder="0.000" step="0.001" min="0" max="5">
+                                </div>
+                                <div class="spectro-input-group">
+                                    <label for="a280">A280 Reading</label>
+                                    <input type="number" id="a280" class="spectro-input" data-input="a280"
+                                        placeholder="0.000" step="0.001" min="0" max="5">
+                                </div>
+                            </div>
+
+                            <div class="purity-indicator neutral" id="purityIndicator">
+                                <div class="purity-icon">📊</div>
+                                <div class="purity-text" data-result="status">Enter values above</div>
+                                <div class="purity-subtext">Input A260 and A280 readings</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive Practice -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-primary">Interactive Practice</span>
+                    <h2>Test Your Knowledge</h2>
+                    <p class="lead">Calculate the concentration and purity ratio yourself!</p>
+                </div>
+
+                <div class="card" style="max-width: 700px; margin: 0 auto;">
+                    <div class="card" style="background: var(--gray-50); margin-bottom: var(--space-6);">
+                        <h5>📋 Given Values</h5>
+                        <p style="margin: 0;">
+                            <code
+                                style="font-size: var(--text-xl); background: var(--primary-100); padding: var(--space-2) var(--space-4); border-radius: var(--radius-md);">A260 = 0.5</code>
+                            &nbsp;&nbsp;
+                            <code
+                                style="font-size: var(--text-xl); background: var(--accent-100); padding: var(--space-2) var(--space-4); border-radius: var(--radius-md);">A280 = 0.26</code>
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2" style="gap: var(--space-6);">
+                        <div>
+                            <h5 style="color: var(--accent-600);">Step 1: Concentration</h5>
+                            <p class="text-small text-muted">Formula: A260 × 50 = ?</p>
+                            <div
+                                style="display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3);">
+                                <input type="number" id="concAnswer" placeholder="Your answer" step="0.01"
+                                    style="width: 120px; padding: var(--space-3); border: 2px solid var(--gray-300); border-radius: var(--radius-md); font-size: var(--text-lg); text-align: center;">
+                                <span style="color: var(--gray-500);">μg/μL</span>
+                            </div>
+                            <div id="concFeedback"
+                                style="margin-top: var(--space-2); font-weight: var(--font-semibold); min-height: 24px;">
+                            </div>
+                        </div>
+
+                        <div>
+                            <h5 style="color: var(--primary-600);">Step 2: Purity Ratio</h5>
+                            <p class="text-small text-muted">Formula: A260 ÷ A280 = ?</p>
+                            <div
+                                style="display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3);">
+                                <input type="number" id="purityAnswer" placeholder="Your answer" step="0.01"
+                                    style="width: 120px; padding: var(--space-3); border: 2px solid var(--gray-300); border-radius: var(--radius-md); font-size: var(--text-lg); text-align: center;">
+                            </div>
+                            <div id="purityFeedback"
+                                style="margin-top: var(--space-2); font-weight: var(--font-semibold); min-height: 24px;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: var(--space-4); margin-top: var(--space-6);">
+                        <button class="btn btn-primary" id="checkAnswers">Check Answers</button>
+                        <button class="btn btn-secondary" id="showSolution" style="display: none;">Show
+                            Solution</button>
+                    </div>
+
+                    <div id="resultCard" class="card mt-6" style="display: none; transition: all 0.3s ease;">
+                        <h5 id="resultTitle"></h5>
+                        <p id="resultText" style="margin: 0; color: var(--gray-700);"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Key Takeaways -->
+            <section class="section" data-reveal>
+                <div class="card"
+                    style="background: linear-gradient(135deg, var(--gray-900), var(--gray-800)); color: white;">
+                    <h3 style="color: white; margin-bottom: var(--space-4);">📋 Key Takeaways</h3>
+                    <div class="grid grid-cols-2" style="gap: var(--space-6);">
+                        <div>
+                            <h5 style="color: var(--accent-400);">Two Types of Tests</h5>
+                            <ul style="padding-left: var(--space-5); color: var(--gray-300);">
+                                <li><strong style="color: white;">DPA Test</strong> — Quick yes/no (Qualitative)</li>
+                                <li><strong style="color: white;">UV Spectrophotometry</strong> — Exact numbers
+                                    (Quantitative)</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 style="color: var(--accent-400);">Memorize These</h5>
+                            <ul style="padding-left: var(--space-5); color: var(--gray-300);">
+                                <li>DNA absorbs at <strong style="color: white;">260 nm</strong></li>
+                                <li>Protein absorbs at <strong style="color: white;">280 nm</strong></li>
+                                <li>Pure DNA ratio: <strong style="color: white;">1.7 - 2.0</strong></li>
+                                <li>Concentration: <strong style="color: white;">A260 × 50</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module Navigation -->
+            <nav class="module-nav">
+                <a href="dna-extraction.html" class="nav-prev">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    Previous: DNA Extraction
+                </a>
+                <a href="amplification.html" class="nav-next">
+                    Next: Amplification
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </a>
+            </nav>
+
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+                <p class="footer-copyright">© 2026 GeneStudy. Built for learning.</p>
+                <p class="footer-copyright">Module 1: The Foundation</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../../js/navigation.js"></script>
+    <script src="../../js/animations.js"></script>
+    <script src="../../js/interactions.js"></script>
+
+    <script>
+        // DPA Test Slider
+        const reagentSlider = document.getElementById('reagentSlider');
+        const dpaLiquid = document.getElementById('dpaLiquid');
+        const dpaResult = document.getElementById('dpaResult');
+        const bubbles = document.getElementById('bubbles');
+
+        reagentSlider.addEventListener('input', (e) => {
+            const value = parseInt(e.target.value);
+
+            if (value > 50) {
+                // DNA detected - turn blue
+                const blueIntensity = Math.min((value - 50) * 2, 100);
+                dpaLiquid.style.fill = `rgb(${59 + (240 - 59) * (1 - blueIntensity / 100)}, ${110 + (240 - 110) * (1 - blueIntensity / 100)}, ${246})`;
+                bubbles.setAttribute('opacity', '1');
+
+                if (value > 80) {
+                    dpaResult.textContent = '✓ DNA Detected!';
+                    dpaResult.className = 'result-badge positive';
+                } else {
+                    dpaResult.textContent = 'Reacting...';
+                    dpaResult.className = 'result-badge negative';
+                }
+            } else {
+                // Not enough reagent
+                dpaLiquid.style.fill = 'url(#liquidClear)';
+                bubbles.setAttribute('opacity', '0');
+                dpaResult.textContent = 'Add more reagent →';
+                dpaResult.className = 'result-badge negative';
+            }
+        });
+
+        // UV Calculator (enhanced from interactions.js)
+        const a260Input = document.getElementById('a260');
+        const a280Input = document.getElementById('a280');
+        const concDisplay = document.querySelector('[data-result="concentration"]');
+        const purityDisplay = document.querySelector('[data-result="purity"]');
+        const statusDisplay = document.querySelector('[data-result="status"]');
+        const purityIndicator = document.getElementById('purityIndicator');
+
+        function calculateUV() {
+            const a260 = parseFloat(a260Input.value) || 0;
+            const a280 = parseFloat(a280Input.value) || 0;
+
+            // Concentration = A260 × 50
+            const concentration = (a260 * 50).toFixed(2);
+            concDisplay.textContent = a260 > 0 ? `${concentration} μg/μL` : '— μg/μL';
+
+            // Purity = A260 / A280
+            const purity = a280 > 0 ? (a260 / a280).toFixed(2) : '—';
+            purityDisplay.textContent = purity;
+
+            // Status
+            if (a260 > 0 && a280 > 0) {
+                const p = parseFloat(purity);
+
+                if (p >= 1.7 && p <= 2.0) {
+                    purityIndicator.className = 'purity-indicator pure';
+                    purityIndicator.innerHTML = `
+            <div class="purity-icon">✅</div>
+            <div class="purity-text">Pure DNA!</div>
+            <div class="purity-subtext">Ratio ${purity} is within optimal range (1.7-2.0)</div>
+          `;
+                } else if (p < 1.6) {
+                    purityIndicator.className = 'purity-indicator protein';
+                    purityIndicator.innerHTML = `
+            <div class="purity-icon">⚠️</div>
+            <div class="purity-text">Protein Contamination</div>
+            <div class="purity-subtext">Ratio ${purity} is too low. Consider re-purification.</div>
+          `;
+                } else if (p > 2.0) {
+                    purityIndicator.className = 'purity-indicator rna';
+                    purityIndicator.innerHTML = `
+            <div class="purity-icon">⚠️</div>
+            <div class="purity-text">RNA Contamination</div>
+            <div class="purity-subtext">Ratio ${purity} is too high. Consider RNase treatment.</div>
+          `;
+                } else {
+                    purityIndicator.className = 'purity-indicator protein';
+                    purityIndicator.innerHTML = `
+            <div class="purity-icon">⚡</div>
+            <div class="purity-text">Borderline</div>
+            <div class="purity-subtext">Ratio ${purity} - may be acceptable for some applications</div>
+          `;
+                }
+            } else {
+                purityIndicator.className = 'purity-indicator neutral';
+                purityIndicator.innerHTML = `
+          <div class="purity-icon">📊</div>
+          <div class="purity-text">Enter values above</div>
+          <div class="purity-subtext">Input A260 and A280 readings</div>
+        `;
+            }
+        }
+
+        a260Input.addEventListener('input', calculateUV);
+        a280Input.addEventListener('input', calculateUV);
+
+        // Add pulse animation style
+        const style = document.createElement('style');
+        style.textContent = `
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
+    `;
+        document.head.appendChild(style);
+
+        // Interactive Practice Quiz
+        const correctConc = 25; // 0.5 × 50
+        const correctPurity = 1.92; // 0.5 / 0.26
+
+        const concAnswerInput = document.getElementById('concAnswer');
+        const purityAnswerInput = document.getElementById('purityAnswer');
+        const concFeedback = document.getElementById('concFeedback');
+        const purityFeedback = document.getElementById('purityFeedback');
+        const checkBtn = document.getElementById('checkAnswers');
+        const showSolutionBtn = document.getElementById('showSolution');
+        const resultCard = document.getElementById('resultCard');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultText = document.getElementById('resultText');
+
+        let attempts = 0;
+
+        checkBtn.addEventListener('click', () => {
+            const userConc = parseFloat(concAnswerInput.value);
+            const userPurity = parseFloat(purityAnswerInput.value);
+
+            let concCorrect = false;
+            let purityCorrect = false;
+
+            // Check concentration (allow ±0.5 tolerance)
+            if (!isNaN(userConc)) {
+                if (Math.abs(userConc - correctConc) <= 0.5) {
+                    concCorrect = true;
+                    concFeedback.innerHTML = '<span style="color: var(--success);">✓ Correct!</span>';
+                    concAnswerInput.style.borderColor = 'var(--success)';
+                } else {
+                    concFeedback.innerHTML = '<span style="color: var(--error);">✗ Try again</span>';
+                    concAnswerInput.style.borderColor = 'var(--error)';
+                }
+            } else {
+                concFeedback.innerHTML = '<span style="color: var(--warning);">Enter a number</span>';
+            }
+
+            // Check purity (allow ±0.05 tolerance)
+            if (!isNaN(userPurity)) {
+                if (Math.abs(userPurity - correctPurity) <= 0.05) {
+                    purityCorrect = true;
+                    purityFeedback.innerHTML = '<span style="color: var(--success);">✓ Correct!</span>';
+                    purityAnswerInput.style.borderColor = 'var(--success)';
+                } else {
+                    purityFeedback.innerHTML = '<span style="color: var(--error);">✗ Try again</span>';
+                    purityAnswerInput.style.borderColor = 'var(--error)';
+                }
+            } else {
+                purityFeedback.innerHTML = '<span style="color: var(--warning);">Enter a number</span>';
+            }
+
+            attempts++;
+
+            // Show result card
+            resultCard.style.display = 'block';
+
+            if (concCorrect && purityCorrect) {
+                resultCard.style.background = 'var(--success-light)';
+                resultCard.style.border = '2px solid var(--success)';
+                resultTitle.style.color = 'var(--success-dark)';
+                resultTitle.textContent = '🎉 Perfect!';
+                resultText.innerHTML = `
+                    <strong>Concentration:</strong> 0.5 × 50 = 25 μg/μL ✓<br>
+                    <strong>Purity:</strong> 0.5 ÷ 0.26 = 1.92 ✓<br>
+                    <strong>Verdict:</strong> Pure DNA! (Ratio 1.7-2.0)
+                `;
+            } else if (attempts >= 2) {
+                showSolutionBtn.style.display = 'inline-flex';
+                resultCard.style.background = 'var(--warning-light)';
+                resultCard.style.border = '2px solid var(--warning)';
+                resultTitle.style.color = 'var(--warning-dark)';
+                resultTitle.textContent = '💡 Keep trying!';
+                resultText.textContent = 'Need help? Click "Show Solution" to see the correct answers.';
+            } else {
+                resultCard.style.background = 'var(--primary-50)';
+                resultCard.style.border = '2px solid var(--primary-300)';
+                resultTitle.style.color = 'var(--primary-600)';
+                resultTitle.textContent = '🔄 Check your work';
+                resultText.textContent = 'Review the formulas and try again!';
+            }
+        });
+
+        showSolutionBtn.addEventListener('click', () => {
+            concAnswerInput.value = correctConc;
+            purityAnswerInput.value = correctPurity.toFixed(2);
+            concFeedback.innerHTML = '<span style="color: var(--accent-600);">0.5 × 50 = 25</span>';
+            purityFeedback.innerHTML = '<span style="color: var(--accent-600);">0.5 ÷ 0.26 = 1.92</span>';
+            concAnswerInput.style.borderColor = 'var(--accent-500)';
+            purityAnswerInput.style.borderColor = 'var(--accent-500)';
+
+            resultCard.style.background = 'var(--success-light)';
+            resultCard.style.border = '2px solid var(--success)';
+            resultTitle.style.color = 'var(--success-dark)';
+            resultTitle.textContent = '✓ Solution';
+            resultText.innerHTML = `
+                <strong>Concentration:</strong> A260 × 50 = 0.5 × 50 = <strong>25 μg/μL</strong><br>
+                <strong>Purity:</strong> A260 ÷ A280 = 0.5 ÷ 0.26 = <strong>1.92</strong><br>
+                <strong>Verdict:</strong> Pure DNA! (Ratio is within 1.7-2.0 range)
+            `;
+        });
+    </script>
+</body>
+
+</html>

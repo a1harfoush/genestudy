@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Learn gene therapy - strategies for treating genetic diseases by replacing, inactivating, or introducing genes.">
+    <title>Gene Therapy | Module 3 | GeneStudy</title>
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
+
+    <link rel="stylesheet" href="../../css/reset.css">
+    <link rel="stylesheet" href="../../css/variables.css">
+    <link rel="stylesheet" href="../../css/typography.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/main.css">
+
+    <style>
+        /* Gene Therapy Page Styles */
+
+        /* Strategy Cards */
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-6);
+        }
+
+        .strategy-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+
+        .strategy-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .strategy-card.active {
+            border: 3px solid var(--primary-500);
+        }
+
+        .strategy-header {
+            padding: var(--space-6);
+            color: white;
+            text-align: center;
+        }
+
+        .strategy-header.addition {
+            background: linear-gradient(135deg, #22C55E, #16A34A);
+        }
+
+        .strategy-header.editing {
+            background: linear-gradient(135deg, #3B6EF6, #2952CC);
+        }
+
+        .strategy-header.silencing {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+        }
+
+        .strategy-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-3);
+        }
+
+        .strategy-name {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+        }
+
+        .strategy-body {
+            padding: var(--space-5);
+        }
+
+        .strategy-desc {
+            color: var(--gray-600);
+            margin-bottom: var(--space-4);
+        }
+
+        .strategy-example {
+            background: var(--gray-50);
+            padding: var(--space-3);
+            border-radius: var(--radius-md);
+            font-size: var(--text-sm);
+        }
+
+        .strategy-example strong {
+            color: var(--primary-600);
+        }
+
+        /* Vector Comparison */
+        .vector-section {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            color: white;
+        }
+
+        .vector-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-6);
+            margin-top: var(--space-6);
+        }
+
+        .vector-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            border: 2px solid transparent;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .vector-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary-400);
+        }
+
+        .vector-card.selected {
+            border-color: var(--accent-400);
+            background: rgba(20, 184, 166, 0.1);
+        }
+
+        .vector-icon {
+            font-size: 40px;
+            margin-bottom: var(--space-3);
+        }
+
+        .vector-name {
+            font-size: var(--text-lg);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-2);
+        }
+
+        .vector-type {
+            font-size: var(--text-sm);
+            color: var(--gray-400);
+            margin-bottom: var(--space-4);
+        }
+
+        .vector-stats {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .vector-stat {
+            display: flex;
+            justify-content: space-between;
+            font-size: var(--text-sm);
+        }
+
+        .stat-label {
+            color: var(--gray-400);
+        }
+
+        .stat-bar {
+            width: 60px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .stat-fill.capacity {
+            background: var(--primary-400);
+        }
+
+        .stat-fill.safety {
+            background: var(--success);
+        }
+
+        .stat-fill.efficiency {
+            background: var(--accent-400);
+        }
+
+        /* Ex Vivo vs In Vivo */
+        .approach-container {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: var(--space-6);
+            align-items: center;
+        }
+
+        .approach-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            transition: all var(--transition-base);
+        }
+
+        .approach-card:hover {
+            transform: scale(1.02);
+        }
+
+        .approach-icon {
+            font-size: 64px;
+            margin-bottom: var(--space-4);
+        }
+
+        .approach-name {
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-2);
+        }
+
+        .approach-meaning {
+            color: var(--gray-500);
+            font-style: italic;
+            margin-bottom: var(--space-4);
+        }
+
+        .approach-steps {
+            text-align: left;
+            padding: var(--space-4);
+            background: var(--gray-50);
+            border-radius: var(--radius-lg);
+        }
+
+        .approach-steps li {
+            padding: var(--space-2) 0;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .approach-steps li:last-child {
+            border-bottom: none;
+        }
+
+        .vs-divider {
+            font-size: var(--text-3xl);
+            font-weight: var(--font-bold);
+            color: var(--gray-400);
+            background: var(--gray-100);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Clinical Trials Timeline */
+        .trials-timeline {
+            position: relative;
+            padding-left: var(--space-8);
+        }
+
+        .trials-timeline::before {
+            content: '';
+            position: absolute;
+            left: 16px;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, var(--primary-500), var(--accent-500));
+            border-radius: 2px;
+        }
+
+        .trial-item {
+            position: relative;
+            padding: var(--space-4) 0;
+            padding-left: var(--space-6);
+        }
+
+        .trial-item::before {
+            content: '';
+            position: absolute;
+            left: -22px;
+            top: 24px;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border: 4px solid var(--primary-500);
+            border-radius: 50%;
+        }
+
+        .trial-year {
+            font-weight: var(--font-bold);
+            color: var(--primary-600);
+            margin-bottom: var(--space-1);
+        }
+
+        .trial-event {
+            font-weight: var(--font-semibold);
+            margin-bottom: var(--space-1);
+        }
+
+        .trial-desc {
+            color: var(--gray-600);
+            font-size: var(--text-sm);
+        }
+
+        /* Success Stories */
+        .success-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-6);
+        }
+
+        .success-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            border-left: 4px solid var(--success);
+            box-shadow: var(--shadow-md);
+        }
+
+        .success-drug {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            color: var(--success-dark);
+            margin-bottom: var(--space-1);
+        }
+
+        .success-condition {
+            color: var(--gray-500);
+            font-size: var(--text-sm);
+            margin-bottom: var(--space-3);
+        }
+
+        .success-desc {
+            color: var(--gray-700);
+        }
+
+        /* Module Navigation */
+        .module-nav {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-6) 0;
+            border-top: 1px solid var(--gray-200);
+            margin-top: var(--space-12);
+        }
+
+        .nav-prev,
+        .nav-next {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--gray-600);
+            font-weight: var(--font-medium);
+            transition: color var(--transition-fast);
+        }
+
+        .nav-prev:hover,
+        .nav-next:hover {
+            color: var(--primary-500);
+        }
+
+        @media (max-width: 768px) {
+            .strategy-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .approach-container {
+                grid-template-columns: 1fr;
+            }
+
+            .vs-divider {
+                margin: var(--space-4) auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="../../index.html" class="logo">
+                <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="url(#logo-gradient)" stroke-width="2" fill="none" />
+                    <path d="M12 10 Q20 20, 12 30 M28 10 Q20 20, 28 30" stroke="url(#logo-gradient)" stroke-width="2"
+                        fill="none" />
+                    <circle cx="12" cy="14" r="3" fill="#3B6EF6" />
+                    <circle cx="28" cy="14" r="3" fill="#14B8A6" />
+                    <circle cx="12" cy="26" r="3" fill="#14B8A6" />
+                    <circle cx="28" cy="26" r="3" fill="#3B6EF6" />
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#3B6EF6" />
+                            <stop offset="100%" stop-color="#14B8A6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>GeneStudy</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../module-1/dna-extraction.html" class="nav-link">Module 1</a>
+                <a href="../module-2/gel-electrophoresis.html" class="nav-link">Module 2</a>
+                <a href="gene-therapy.html" class="nav-link active">Module 3</a>
+                <a href="../../simulations/index.html" class="nav-link">Lab Sims</a>
+            </nav>
+
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Page Content -->
+    <div class="page-wrapper">
+        <div class="page-header">
+            <div class="container">
+                <nav class="breadcrumbs" style="justify-content: center;">
+                    <a href="../../index.html">Home</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <a href="gene-therapy.html">Module 3</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Gene Therapy</span>
+                </nav>
+                <h1 class="page-title">Gene Therapy</h1>
+                <p class="page-subtitle">Fixing broken genes — the promise of genetic medicine</p>
+            </div>
+        </div>
+
+        <main class="container">
+
+            <!-- Introduction -->
+            <section class="section-sm" data-reveal>
+                <div class="card"
+                    style="background: linear-gradient(135deg, var(--primary-50), var(--accent-50)); border: none;">
+                    <div class="flex items-center gap-4" style="flex-wrap: wrap;">
+                        <div style="font-size: 48px;">💉</div>
+                        <div>
+                            <h3 style="margin-bottom: var(--space-2);">Medicine at the Genetic Level</h3>
+                            <p style="margin: 0; color: var(--gray-700);">
+                                Gene therapy treats diseases by <strong>modifying genes</strong> rather than using
+                                drugs.
+                                It can add missing genes, fix broken ones, or silence harmful genes. Once science
+                                fiction,
+                                it's now an FDA-approved reality for diseases like spinal muscular atrophy and inherited
+                                blindness.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Three Strategies -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-primary">The Strategies</span>
+                    <h2>Three Approaches to Gene Therapy</h2>
+                </div>
+
+                <div class="strategy-grid">
+                    <!-- Gene Addition -->
+                    <div class="strategy-card" onclick="selectStrategy(this)">
+                        <div class="strategy-header addition">
+                            <div class="strategy-icon">➕</div>
+                            <div class="strategy-name">Gene Addition</div>
+                        </div>
+                        <div class="strategy-body">
+                            <p class="strategy-desc">Add a functional copy of a missing or defective gene. The original
+                                broken gene stays, but the new one takes over.</p>
+                            <div class="strategy-example">
+                                <strong>Example:</strong> Luxturna for inherited blindness — adds working RPE65 gene to
+                                retinal cells.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gene Editing -->
+                    <div class="strategy-card" onclick="selectStrategy(this)">
+                        <div class="strategy-header editing">
+                            <div class="strategy-icon">✂️</div>
+                            <div class="strategy-name">Gene Editing</div>
+                        </div>
+                        <div class="strategy-body">
+                            <p class="strategy-desc">Directly modify the DNA sequence using tools like CRISPR/Cas9. Can
+                                fix mutations, delete sequences, or insert new DNA.</p>
+                            <div class="strategy-example">
+                                <strong>Example:</strong> Casgevy for sickle cell disease — edits BCL11A gene to boost
+                                fetal hemoglobin.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gene Silencing -->
+                    <div class="strategy-card" onclick="selectStrategy(this)">
+                        <div class="strategy-header silencing">
+                            <div class="strategy-icon">🔇</div>
+                            <div class="strategy-name">Gene Silencing</div>
+                        </div>
+                        <div class="strategy-body">
+                            <p class="strategy-desc">Turn off a harmful gene without changing DNA. Uses RNA interference
+                                (RNAi) or antisense oligonucleotides.</p>
+                            <div class="strategy-example">
+                                <strong>Example:</strong> Onpattro for hereditary ATTR — siRNA silences mutant TTR gene.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ex Vivo vs In Vivo -->
+            <section class="section bg-secondary"
+                style="margin: 0 calc(-50vw + 50%); padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%);"
+                data-reveal>
+                <div class="container">
+                    <div class="text-center mb-8">
+                        <span class="label text-accent">Delivery Approach</span>
+                        <h2>Ex Vivo vs In Vivo</h2>
+                    </div>
+
+                    <div class="approach-container">
+                        <!-- Ex Vivo -->
+                        <div class="approach-card">
+                            <div class="approach-icon">🧫</div>
+                            <div class="approach-name">Ex Vivo</div>
+                            <div class="approach-meaning">"Outside the body"</div>
+                            <ol class="approach-steps">
+                                <li>1. Extract patient's cells</li>
+                                <li>2. Modify genes in the lab</li>
+                                <li>3. Expand modified cells</li>
+                                <li>4. Infuse back into patient</li>
+                            </ol>
+                            <div class="mt-4" style="margin-top: var(--space-4);">
+                                <span class="badge badge-primary">CAR-T therapy</span>
+                                <span class="badge badge-primary">Bone marrow</span>
+                            </div>
+                        </div>
+
+                        <div class="vs-divider">VS</div>
+
+                        <!-- In Vivo -->
+                        <div class="approach-card">
+                            <div class="approach-icon">💉</div>
+                            <div class="approach-name">In Vivo</div>
+                            <div class="approach-meaning">"Inside the body"</div>
+                            <ol class="approach-steps">
+                                <li>1. Package gene in vector</li>
+                                <li>2. Inject directly into patient</li>
+                                <li>3. Vector finds target cells</li>
+                                <li>4. Gene is delivered & expressed</li>
+                            </ol>
+                            <div class="mt-4" style="margin-top: var(--space-4);">
+                                <span class="badge badge-accent">Eye injections</span>
+                                <span class="badge badge-accent">IV infusion</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Delivery Vectors -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-primary">The Vehicles</span>
+                    <h2>Delivery Vectors</h2>
+                    <p class="lead">How do you get the gene into cells?</p>
+                </div>
+
+                <div class="vector-section">
+                    <h4 style="margin-bottom: var(--space-2);">Click to compare delivery methods</h4>
+                    <p style="color: var(--gray-400);">Each vector has trade-offs in capacity, safety, and efficiency.
+                    </p>
+
+                    <div class="vector-grid">
+                        <!-- AAV -->
+                        <div class="vector-card selected" onclick="selectVector(this)" data-vector="aav">
+                            <div class="vector-icon">🦠</div>
+                            <div class="vector-name">AAV</div>
+                            <div class="vector-type">Adeno-Associated Virus</div>
+                            <div class="vector-stats">
+                                <div class="vector-stat">
+                                    <span class="stat-label">Capacity</span>
+                                    <div class="stat-bar">
+                                        <div class="stat-fill capacity" style="width: 30%;"></div>
+                                    </div>
+                                </div>
+                                <div class="vector-stat">
+                                    <span class="stat-label">Safety</span>
+                                    <div class="stat-bar">
+                                        <div class="stat-fill safety" style="width: 95%;"></div>
+                                    </div>
+                                </div>
+                                <div class="vector-stat">
+                                    <span class="stat-label">Efficiency</span>
+                                    <div class="stat-bar">
+                                        <div class="stat-fill efficiency" style="width: 85%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p style="font-size: 12px; color: var(--gray-400); margin-top: var(--space-3);">~4.7 kb
+                                capacity. Non-integrating. Low immunogenicity.</p>
+                        </div>
+
+                        <!-- Lentivirus -->
+                        <div class="vector-card" onclick="selectVector(this)" data-vector="lenti">
+                            <div class="vector-icon">🔬</div>
+                            <div class="vector-name">Lentivirus</div>
+                            <div class="vector-type">Modified HIV-based</div>
+                            <div class="vector-stats">
+                                <div class="vector-stat">
+                                    <span class="stat-label">Capacity</span>
+                                    <div class="stat-bar">
+                                        <div class="stat-fill capacity" style="width: 60%;"></div>
+                                    </div>
+                                </div>
+                                <div class="vector-stat">
+                                    <span class="stat-label">Safety</span>
+                                    <div class="stat-bar">
+                                        <div class="stat-fill safety" style="width: 70%;"></div>
+                                    </div>
+                                </div>
+                                <div class="vector-stat">
+                                    <span class="stat-label">Efficiency</span>
+                                    <div class="stat-bar">
+                                        <div class="stat-fill efficiency" style="width: 90%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p style="font-size: 12px; color: var(--gray-400); margin-top: var(--space-3);">~8 kb
+                                capacity. Integrates into genome. Great for ex vivo.</p>
+                        </div>
+
+                        <!-- Lipid Nanoparticle -->
+                        <div class="vector-card" onclick="selectVector(this)" data-vector="lnp">
+                            <div class="vector-icon">💧</div>
+                            <div class="vector-name">LNP</div>
+                            <div class="vector-type">Lipid Nanoparticle</div>
+                            <div class="vector-stats">
+                                <div class="vector-stat">
+                                    <span class="stat-label">Capacity</span>
+                                    <div class="stat-bar">
+                                        <div class="stat-fill capacity" style="width: 70%;"></div>
+                                    </div>
+                                </div>
+                                <div class="vector-stat">
+                                    <span class="stat-label">Safety</span>
+                                    <div class="stat-bar">
+                                        <div class="stat-fill safety" style="width: 85%;"></div>
+                                    </div>
+                                </div>
+                                <div class="vector-stat">
+                                    <span class="stat-label">Efficiency</span>
+                                    <div class="stat-bar">
+                                        <div class="stat-fill efficiency" style="width: 60%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p style="font-size: 12px; color: var(--gray-400); margin-top: var(--space-3);">Carries
+                                mRNA/siRNA. Non-viral. Used in COVID vaccines.</p>
+                        </div>
+
+                        <!-- Naked DNA -->
+                        <div class="vector-card" onclick="selectVector(this)" data-vector="naked">
+                            <div class="vector-icon">📄</div>
+                            <div class="vector-name">Naked DNA</div>
+                            <div class="vector-type">Plasmid / Electroporation</div>
+                            <div class="vector-stats">
+                                <div class="vector-stat">
+                                    <span class="stat-label">Capacity</span>
+                                    <div class="stat-bar">
+                                        <div class="stat-fill capacity" style="width: 95%;"></div>
+                                    </div>
+                                </div>
+                                <div class="vector-stat">
+                                    <span class="stat-label">Safety</span>
+                                    <div class="stat-bar">
+                                        <div class="stat-fill safety" style="width: 90%;"></div>
+                                    </div>
+                                </div>
+                                <div class="vector-stat">
+                                    <span class="stat-label">Efficiency</span>
+                                    <div class="stat-bar">
+                                        <div class="stat-fill efficiency" style="width: 25%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p style="font-size: 12px; color: var(--gray-400); margin-top: var(--space-3);">No size
+                                limit. Very safe. Low uptake without help.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Approved Therapies -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-success">Success Stories</span>
+                    <h2>FDA-Approved Gene Therapies</h2>
+                </div>
+
+                <div class="success-grid">
+                    <div class="success-card">
+                        <div class="success-drug">Luxturna (2017)</div>
+                        <div class="success-condition">Inherited Retinal Dystrophy</div>
+                        <p class="success-desc">First FDA-approved gene therapy for a genetic disease. Delivers RPE65
+                            gene via AAV to restore vision.</p>
+                    </div>
+
+                    <div class="success-card">
+                        <div class="success-drug">Zolgensma (2019)</div>
+                        <div class="success-condition">Spinal Muscular Atrophy</div>
+                        <p class="success-desc">One-time IV infusion delivers SMN1 gene. Most expensive drug ever at
+                            ~$2.1M per dose.</p>
+                    </div>
+
+                    <div class="success-card">
+                        <div class="success-drug">Casgevy (2023)</div>
+                        <div class="success-condition">Sickle Cell Disease</div>
+                        <p class="success-desc">First CRISPR-based therapy approved. Edits patient's own stem cells ex
+                            vivo.</p>
+                    </div>
+
+                    <div class="success-card">
+                        <div class="success-drug">Kymriah (2017)</div>
+                        <div class="success-condition">B-cell Leukemia</div>
+                        <p class="success-desc">CAR-T therapy. Patient's T cells are engineered to attack cancer cells.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Key Takeaways -->
+            <section class="section" data-reveal>
+                <div class="card"
+                    style="background: linear-gradient(135deg, var(--gray-900), var(--gray-800)); color: white;">
+                    <h3 style="color: white; margin-bottom: var(--space-4);">📋 Key Takeaways</h3>
+                    <div class="grid grid-cols-2" style="gap: var(--space-6);">
+                        <div>
+                            <h5 style="color: var(--accent-400);">Three Strategies</h5>
+                            <ul style="padding-left: var(--space-5); color: var(--gray-300);">
+                                <li><strong style="color: #22C55E;">Addition</strong> — Add working copy of gene</li>
+                                <li><strong style="color: #3B6EF6;">Editing</strong> — Fix the DNA itself (CRISPR)</li>
+                                <li><strong style="color: #F59E0B;">Silencing</strong> — Turn off harmful gene (RNAi)
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 style="color: var(--accent-400);">Delivery Matters</h5>
+                            <ul style="padding-left: var(--space-5); color: var(--gray-300);">
+                                <li><strong style="color: white;">Ex vivo</strong> — Modify cells outside body</li>
+                                <li><strong style="color: white;">In vivo</strong> — Inject vector directly</li>
+                                <li><strong style="color: white;">AAV</strong> is most common viral vector</li>
+                                <li><strong style="color: white;">LNPs</strong> for RNA-based therapies</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module Navigation -->
+            <nav class="module-nav">
+                <a href="../module-2/sequencing.html" class="nav-prev">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    Previous: DNA Sequencing
+                </a>
+                <a href="crispr.html" class="nav-next">
+                    Next: CRISPR/Cas9
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </a>
+            </nav>
+
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+                <p class="footer-copyright">© 2026 GeneStudy. Built for learning.</p>
+                <p class="footer-copyright">Module 3: Application & Design</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../../js/navigation.js"></script>
+    <script src="../../js/animations.js"></script>
+
+    <script>
+        function selectStrategy(card) {
+            document.querySelectorAll('.strategy-card').forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+        }
+
+        function selectVector(card) {
+            document.querySelectorAll('.vector-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+        }
+    </script>
+</body>
+
+</html>

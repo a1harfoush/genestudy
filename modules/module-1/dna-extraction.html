@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Learn DNA extraction techniques - breaking through cell barriers to isolate genetic material using the spin column method.">
+    <title>DNA Extraction | Module 1 | GeneStudy</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../css/reset.css">
+    <link rel="stylesheet" href="../../css/variables.css">
+    <link rel="stylesheet" href="../../css/typography.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/main.css">
+
+    <style>
+        /* DNA Extraction Page Specific Styles */
+        .cell-diagram {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            aspect-ratio: 1;
+        }
+
+        .cell-layer {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 3px solid transparent;
+        }
+
+        .cell-layer:hover {
+            transform: scale(1.02);
+        }
+
+        .cell-layer.active {
+            border-color: var(--primary-500);
+            box-shadow: 0 0 30px rgba(59, 110, 246, 0.3);
+        }
+
+        .cell-layer.peeled {
+            opacity: 0.3;
+            transform: scale(1.1);
+        }
+
+        .layer-cell-wall {
+            inset: 0;
+            background: linear-gradient(135deg, #8B5E3C 0%, #A0522D 50%, #8B4513 100%);
+        }
+
+        .layer-membrane {
+            inset: 12%;
+            background: linear-gradient(135deg, #FFB347 0%, #FFCC80 50%, #FFA726 100%);
+        }
+
+        .layer-cytoplasm {
+            inset: 22%;
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 50%, #A5D6A7 100%);
+        }
+
+        .layer-nucleus {
+            inset: 38%;
+            background: linear-gradient(135deg, #3B6EF6 0%, #5B8DEF 50%, #2952CC 100%);
+            box-shadow: 0 0 40px rgba(59, 110, 246, 0.4);
+        }
+
+        .layer-dna {
+            inset: 48%;
+            background: linear-gradient(135deg, #14B8A6 0%, #2DD4BF 50%, #0D9488 100%);
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(20, 184, 166, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(20, 184, 166, 0.8);
+            }
+        }
+
+        .layer-label {
+            color: white;
+            font-weight: var(--font-bold);
+            font-size: var(--text-lg);
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8), 0 0 8px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.4);
+            padding: var(--space-2) var(--space-4);
+            border-radius: var(--radius-full);
+            backdrop-filter: blur(4px);
+        }
+
+        .layer-cell-wall .layer-label,
+        .layer-membrane .layer-label {
+            position: absolute;
+            bottom: 8%;
+        }
+
+        .layer-cytoplasm .layer-label {
+            color: var(--gray-800);
+            background: rgba(255, 255, 255, 0.7);
+            text-shadow: none;
+        }
+
+        .layer-info {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-lg);
+            border-left: 4px solid var(--primary-500);
+            min-height: 150px;
+        }
+
+        .layer-info h4 {
+            color: var(--primary-600);
+            margin-bottom: var(--space-2);
+        }
+
+        /* Spin Column Simulator */
+        .spin-column-container {
+            display: flex;
+            gap: var(--space-8);
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .tube-visualization {
+            flex: 1;
+            min-width: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .tube-svg {
+            width: 200px;
+            height: 320px;
+        }
+
+        .step-content {
+            flex: 2;
+            min-width: 300px;
+        }
+
+        .carousel-step {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .carousel-step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--primary-500);
+            color: white;
+            border-radius: var(--radius-full);
+            font-weight: var(--font-bold);
+            margin-right: var(--space-3);
+        }
+
+        .step-title {
+            display: inline;
+            font-size: var(--text-xl);
+        }
+
+        .carousel-controls {
+            display: flex;
+            gap: var(--space-4);
+            margin-top: var(--space-6);
+        }
+
+        /* Step indicators */
+        .step-indicators {
+            display: flex;
+            gap: var(--space-2);
+            margin-top: var(--space-4);
+        }
+
+        .step-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: var(--radius-full);
+            background: var(--gray-300);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .step-dot.active {
+            background: var(--primary-500);
+            transform: scale(1.2);
+        }
+
+        .step-dot.completed {
+            background: var(--success);
+        }
+
+        /* Tube animation states */
+        .tube-contents {
+            transition: all 0.5s ease;
+        }
+
+        .tube-filter {
+            transition: all 0.3s ease;
+        }
+
+        .spin-animation {
+            animation: spin 0.5s linear;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Key concepts cards */
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .concept-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: var(--space-5);
+            border: 1px solid var(--gray-100);
+            transition: all var(--transition-base);
+        }
+
+        .concept-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .concept-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--space-3);
+            font-size: 24px;
+        }
+
+        .concept-icon.chemical {
+            background: var(--primary-100);
+        }
+
+        .concept-icon.physical {
+            background: var(--accent-100);
+        }
+
+        .concept-icon.combined {
+            background: var(--success-light);
+        }
+
+        /* Module navigation */
+        .module-nav {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-6) 0;
+            border-top: 1px solid var(--gray-200);
+            margin-top: var(--space-12);
+        }
+
+        .nav-prev,
+        .nav-next {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--gray-600);
+            font-weight: var(--font-medium);
+            transition: color var(--transition-fast);
+        }
+
+        .nav-prev:hover,
+        .nav-next:hover {
+            color: var(--primary-500);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="../../index.html" class="logo">
+                <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="url(#logo-gradient)" stroke-width="2" fill="none" />
+                    <path d="M12 10 Q20 20, 12 30 M28 10 Q20 20, 28 30" stroke="url(#logo-gradient)" stroke-width="2"
+                        fill="none" />
+                    <circle cx="12" cy="14" r="3" fill="#3B6EF6" />
+                    <circle cx="28" cy="14" r="3" fill="#14B8A6" />
+                    <circle cx="12" cy="26" r="3" fill="#14B8A6" />
+                    <circle cx="28" cy="26" r="3" fill="#3B6EF6" />
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#3B6EF6" />
+                            <stop offset="100%" stop-color="#14B8A6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>GeneStudy</span>
+            </a>
+
+            <nav class="nav">
+                <a href="dna-extraction.html" class="nav-link active">Module 1</a>
+                <a href="../module-2/gel-electrophoresis.html" class="nav-link">Module 2</a>
+                <a href="../module-3/gene-therapy.html" class="nav-link">Module 3</a>
+                <a href="../../simulations/index.html" class="nav-link">Lab Sims</a>
+            </nav>
+
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-drawer">
+        <nav class="mobile-nav">
+            <a href="dna-extraction.html" class="mobile-nav-link">DNA Extraction</a>
+            <a href="quality-control.html" class="mobile-nav-link">Quality Control</a>
+            <a href="amplification.html" class="mobile-nav-link">Amplification</a>
+            <a href="../module-2/gel-electrophoresis.html" class="mobile-nav-link">Module 2</a>
+            <a href="../module-3/gene-therapy.html" class="mobile-nav-link">Module 3</a>
+        </nav>
+    </div>
+
+    <!-- Page Content -->
+    <div class="page-wrapper">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="container">
+                <nav class="breadcrumbs" style="justify-content: center;">
+                    <a href="../../index.html">Home</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <a href="dna-extraction.html">Module 1</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">DNA Extraction</span>
+                </nav>
+                <h1 class="page-title">DNA Extraction</h1>
+                <p class="page-subtitle">Breaking through cellular barriers to isolate the genetic material</p>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="container">
+
+            <!-- Introduction -->
+            <section class="section-sm" data-reveal>
+                <div class="card"
+                    style="background: linear-gradient(135deg, var(--primary-50), var(--accent-50)); border: none;">
+                    <div class="flex items-center gap-4" style="flex-wrap: wrap;">
+                        <div style="font-size: 48px;">🏰</div>
+                        <div>
+                            <h3 style="margin-bottom: var(--space-2);">The Cell as a Fortress</h3>
+                            <p style="margin: 0; color: var(--gray-700);">
+                                Before you can study genetics, you have to get the DNA out of the cell. Think of the
+                                cell as a
+                                <strong>fortress</strong> and the DNA as the treasure inside the central keep. You must
+                                break through
+                                specific barriers to reach it.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 1: The Barriers -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-primary">Part 1</span>
+                    <h2>The Barriers</h2>
+                    <p class="lead">Click on each layer to learn what you need to break through</p>
+                </div>
+
+                <div class="grid grid-cols-2" style="align-items: center;">
+                    <!-- Interactive Cell Diagram -->
+                    <div class="cell-diagram" id="cellDiagram">
+                        <div class="cell-layer layer-cell-wall" data-layer="wall" onclick="showLayerInfo('wall')">
+                            <span class="layer-label">Cell Wall</span>
+                        </div>
+                        <div class="cell-layer layer-membrane" data-layer="membrane"
+                            onclick="showLayerInfo('membrane')">
+                            <span class="layer-label">Membrane</span>
+                        </div>
+                        <div class="cell-layer layer-cytoplasm" data-layer="cytoplasm"
+                            onclick="showLayerInfo('cytoplasm')">
+                        </div>
+                        <div class="cell-layer layer-nucleus" data-layer="nucleus" onclick="showLayerInfo('nucleus')">
+                            <span class="layer-label">Nucleus</span>
+                        </div>
+                        <div class="cell-layer layer-dna" data-layer="dna" onclick="showLayerInfo('dna')">
+                            <span class="layer-label">DNA</span>
+                        </div>
+                    </div>
+
+                    <!-- Layer Information Panel -->
+                    <div class="layer-info" id="layerInfo">
+                        <h4 id="layerTitle">Select a Layer</h4>
+                        <p id="layerDescription">Click on any layer of the cell to learn about the barriers you need to
+                            overcome during DNA extraction.</p>
+                        <div id="layerDetails"></div>
+                    </div>
+                </div>
+
+                <!-- Barrier Summary Cards -->
+                <div class="concept-grid mt-8" data-reveal>
+                    <div class="concept-card">
+                        <div class="concept-icon" style="background: #A0522D20; color: #8B4513;">🧱</div>
+                        <h5>Barrier 1: Cell Wall</h5>
+                        <p class="text-small text-muted">Only in plants & bacteria. The outer perimeter that provides
+                            structural support.</p>
+                        <span class="badge badge-warning">Plants/Bacteria Only</span>
+                    </div>
+
+                    <div class="concept-card">
+                        <div class="concept-icon" style="background: #FFB34720; color: #F57C00;">🔶</div>
+                        <h5>Barrier 2: Cell Membrane</h5>
+                        <p class="text-small text-muted">The phospholipid bilayer that surrounds all cells. Must be
+                            disrupted with detergents.</p>
+                        <span class="badge badge-primary">All Cells</span>
+                    </div>
+
+                    <div class="concept-card">
+                        <div class="concept-icon" style="background: var(--primary-100); color: var(--primary-600);">⭕
+                        </div>
+                        <h5>Barrier 3: Nuclear Membrane</h5>
+                        <p class="text-small text-muted">The vault holding the DNA. Only present in eukaryotes (cells
+                            with a nucleus).</p>
+                        <span class="badge badge-accent">Eukaryotes Only</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Methods of Attack -->
+            <section class="section bg-secondary"
+                style="margin: 0 calc(-50vw + 50%); padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%);"
+                data-reveal>
+                <div class="container">
+                    <div class="text-center mb-8">
+                        <span class="label text-accent">Part 2</span>
+                        <h2>Methods of Attack</h2>
+                        <p class="lead">How do we break through these barriers?</p>
+                    </div>
+
+                    <div class="grid grid-cols-3">
+                        <div class="card text-center">
+                            <div class="concept-icon chemical mx-auto" style="margin: 0 auto var(--space-4);">🧪</div>
+                            <h4>Chemical</h4>
+                            <p>Using <strong>detergents</strong> and reagents to dissolve lipid membranes and denature
+                                proteins.</p>
+                            <code style="display: block; margin-top: var(--space-3);">SDS, Tween-20, Triton X-100</code>
+                        </div>
+
+                        <div class="card text-center">
+                            <div class="concept-icon physical mx-auto" style="margin: 0 auto var(--space-4);">🧲</div>
+                            <h4>Physical</h4>
+                            <p>Using <strong>magnetic beads</strong>, sonication, or mechanical disruption to break
+                                cells open.</p>
+                            <code
+                                style="display: block; margin-top: var(--space-3);">Magnetic Particle Purification</code>
+                        </div>
+
+                        <div class="card text-center">
+                            <div class="concept-icon combined mx-auto" style="margin: 0 auto var(--space-4);">⚗️</div>
+                            <h4>Combined</h4>
+                            <p>The <strong>Spin Column</strong> method — the most common lab technique using both
+                                approaches.</p>
+                            <span class="badge badge-success mt-3" style="margin-top: var(--space-3);">Most
+                                Common</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Spin Column Workflow -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-primary">Part 3</span>
+                    <h2>The Spin Column Workflow</h2>
+                    <p class="lead">Memorize this order: Lysis → Binding → Wash → Elution</p>
+                </div>
+
+                <div class="spin-column-container step-carousel" id="spinColumnCarousel">
+                    <!-- Tube Visualization -->
+                    <div class="tube-visualization">
+                        <svg class="tube-svg" viewBox="0 0 200 320" id="tubeSvg">
+                            <defs>
+                                <linearGradient id="tubeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#E0E7FF" />
+                                    <stop offset="50%" stop-color="#F0F4FF" />
+                                    <stop offset="100%" stop-color="#E0E7FF" />
+                                </linearGradient>
+                                <linearGradient id="lysateGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#FEE2E2" />
+                                    <stop offset="100%" stop-color="#FECACA" />
+                                </linearGradient>
+                                <linearGradient id="dnaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#14B8A6" />
+                                    <stop offset="100%" stop-color="#0D9488" />
+                                </linearGradient>
+                                <linearGradient id="bufferGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#DBEAFE" />
+                                    <stop offset="100%" stop-color="#BFDBFE" />
+                                </linearGradient>
+                                <filter id="shadow">
+                                    <feDropShadow dx="2" dy="4" stdDeviation="3" flood-opacity="0.15" />
+                                </filter>
+                            </defs>
+
+                            <!-- Tube Body -->
+                            <g filter="url(#shadow)">
+                                <!-- Tube outline -->
+                                <path d="M50 30 L50 240 Q50 280 100 290 Q150 280 150 240 L150 30 Z"
+                                    fill="url(#tubeGradient)" stroke="#A5B4FC" stroke-width="2" />
+
+                                <!-- Tube cap area -->
+                                <rect x="40" y="10" width="120" height="25" rx="4" fill="#6366F1" />
+                                <rect x="45" y="15" width="110" height="15" rx="2" fill="#818CF8" />
+
+                                <!-- Filter membrane -->
+                                <g id="filterMembrane">
+                                    <rect x="55" y="120" width="90" height="8" fill="#D1D5DB" rx="2" />
+                                    <line x1="60" y1="124" x2="140" y2="124" stroke="#9CA3AF" stroke-width="1"
+                                        stroke-dasharray="4,2" />
+                                </g>
+                            </g>
+
+                            <!-- Dynamic Contents (will be updated by JS) -->
+                            <g id="tubeContents">
+                                <!-- Lysate (Step 1) -->
+                                <rect id="lysate" x="55" y="130" width="90" height="100" fill="url(#lysateGradient)"
+                                    opacity="0" rx="2">
+                                    <animate id="lysateAnim" attributeName="opacity" from="0" to="1" dur="0.5s"
+                                        fill="freeze" begin="indefinite" />
+                                </rect>
+
+                                <!-- DNA on filter (Step 2) -->
+                                <g id="dnaOnFilter" opacity="0">
+                                    <rect x="55" y="115" width="90" height="12" fill="url(#dnaGradient)" rx="2" />
+                                </g>
+
+                                <!-- Wash buffer -->
+                                <rect id="washBuffer" x="55" y="50" width="90" height="60" fill="url(#bufferGradient)"
+                                    opacity="0" rx="2" />
+
+                                <!-- Eluted DNA -->
+                                <rect id="elutedDna" x="55" y="240" width="90" height="30" fill="url(#dnaGradient)"
+                                    opacity="0" rx="2" />
+
+                                <!-- Particles (for animation) -->
+                                <g id="particles"></g>
+                            </g>
+
+                            <!-- Labels -->
+                            <text x="100" y="305" text-anchor="middle" fill="#6B7280" font-size="12"
+                                font-family="Inter">Collection Tube</text>
+                        </svg>
+
+                        <div class="step-indicators">
+                            <div class="step-dot active" data-step="0"></div>
+                            <div class="step-dot" data-step="1"></div>
+                            <div class="step-dot" data-step="2"></div>
+                            <div class="step-dot" data-step="3"></div>
+                        </div>
+                    </div>
+
+                    <!-- Step Content -->
+                    <div class="step-content">
+                        <!-- Step 1: Lysis -->
+                        <div class="carousel-step active" data-step="0">
+                            <div class="mb-4">
+                                <span class="step-number">1</span>
+                                <h3 class="step-title">Lysis (The Break)</h3>
+                            </div>
+                            <p>Add <strong>Lysis Buffer</strong> to the sample. This chemically disrupts the cell
+                                membranes, creating a soup of cell parts called a <em>lysate</em>.</p>
+
+                            <div class="card mt-4"
+                                style="background: var(--error-light); border-left: 4px solid var(--error);">
+                                <h5 style="color: var(--error-dark); margin-bottom: var(--space-2);">🧫 What's
+                                    happening?</h5>
+                                <p style="margin: 0; color: var(--gray-700);">Detergents in the lysis buffer dissolve
+                                    the lipid membranes. Proteins are denatured. The DNA is released into solution along
+                                    with everything else.</p>
+                            </div>
+
+                            <div class="formula mt-4">
+                                <strong>Key Components:</strong> SDS (detergent) + Proteinase K (digests proteins)
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Binding -->
+                        <div class="carousel-step" data-step="1">
+                            <div class="mb-4">
+                                <span class="step-number">2</span>
+                                <h3 class="step-title">Binding (The Stick)</h3>
+                            </div>
+                            <p>Spin the tube in a <strong>centrifuge</strong>. The DNA binds (sticks) to the silica
+                                membrane filter. Everything else passes through and stays liquid.</p>
+
+                            <div class="card mt-4"
+                                style="background: var(--primary-50); border-left: 4px solid var(--primary-500);">
+                                <h5 style="color: var(--primary-600); margin-bottom: var(--space-2);">🔬 The Science
+                                </h5>
+                                <p style="margin: 0; color: var(--gray-700);">In the presence of chaotropic salts (like
+                                    guanidinium), DNA preferentially binds to silica. The high salt concentration
+                                    disrupts water structure around DNA, allowing it to adsorb to the filter.</p>
+                            </div>
+
+                            <div class="formula mt-4">
+                                <strong>Centrifuge:</strong> 10,000-15,000 × g for 1 minute
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Wash -->
+                        <div class="carousel-step" data-step="2">
+                            <div class="mb-4">
+                                <span class="step-number">3</span>
+                                <h3 class="step-title">Wash (The Clean)</h3>
+                            </div>
+                            <p>Add <strong>Wash Buffer</strong> and spin again. This removes "gunk" (impurities like
+                                proteins and polysaccharides) while DNA holds tight to the filter.</p>
+
+                            <div class="card mt-4"
+                                style="background: var(--accent-50); border-left: 4px solid var(--accent-500);">
+                                <h5 style="color: var(--accent-700); margin-bottom: var(--space-2);">🚿 Washing Away
+                                </h5>
+                                <p style="margin: 0; color: var(--gray-700);">Ethanol-based wash buffers remove salts
+                                    and residual contaminants. Multiple washes may be performed for higher purity. The
+                                    DNA remains bound because it's dehydrated.</p>
+                            </div>
+
+                            <div class="formula mt-4">
+                                <strong>Wash Buffer:</strong> 70-80% Ethanol + Tris-EDTA
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Elution -->
+                        <div class="carousel-step" data-step="3">
+                            <div class="mb-4">
+                                <span class="step-number">4</span>
+                                <h3 class="step-title">Elution (The Release)</h3>
+                            </div>
+                            <p>Add <strong>Elution Buffer</strong> (or water). This releases the DNA from the filter,
+                                giving you pure liquid DNA at the bottom of a fresh tube!</p>
+
+                            <div class="card mt-4"
+                                style="background: var(--success-light); border-left: 4px solid var(--success);">
+                                <h5 style="color: var(--success-dark); margin-bottom: var(--space-2);">✨ Pure DNA!</h5>
+                                <p style="margin: 0; color: var(--gray-700);">Low-salt buffer (like TE or nuclease-free
+                                    water) rehydrates the DNA, breaking its bond with silica. The purified DNA elutes
+                                    into a clean collection tube, ready for downstream applications.</p>
+                            </div>
+
+                            <div class="formula mt-4">
+                                <strong>Elution Buffer:</strong> 10 mM Tris-HCl (pH 8.0) or Nuclease-Free H₂O
+                            </div>
+                        </div>
+
+                        <!-- Navigation Controls -->
+                        <div class="carousel-controls">
+                            <button class="btn btn-secondary" id="prevStep" disabled>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="15 18 9 12 15 6"></polyline>
+                                </svg>
+                                Previous
+                            </button>
+                            <button class="btn btn-primary" id="nextStep">
+                                Next Step
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Key Takeaways -->
+            <section class="section" data-reveal>
+                <div class="card"
+                    style="background: linear-gradient(135deg, var(--gray-900), var(--gray-800)); color: white;">
+                    <h3 style="color: white; margin-bottom: var(--space-4);">📋 Key Takeaways</h3>
+                    <div class="grid grid-cols-2" style="gap: var(--space-6);">
+                        <div>
+                            <h5 style="color: var(--accent-400);">The Workflow Order</h5>
+                            <ol style="padding-left: var(--space-5); color: var(--gray-300);">
+                                <li><strong style="color: white;">Lysis</strong> — Break open cells</li>
+                                <li><strong style="color: white;">Binding</strong> — DNA sticks to filter</li>
+                                <li><strong style="color: white;">Wash</strong> — Remove contaminants</li>
+                                <li><strong style="color: white;">Elution</strong> — Release pure DNA</li>
+                            </ol>
+                        </div>
+                        <div>
+                            <h5 style="color: var(--accent-400);">Remember</h5>
+                            <ul style="padding-left: var(--space-5); color: var(--gray-300);">
+                                <li>Plant cells have an <strong style="color: white;">extra</strong> cell wall barrier
+                                </li>
+                                <li>Silica binds DNA in <strong style="color: white;">high salt</strong> conditions</li>
+                                <li>DNA releases in <strong style="color: white;">low salt</strong> (water/TE buffer)
+                                </li>
+                                <li>Always use <strong style="color: white;">nuclease-free</strong> reagents</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module Navigation -->
+            <nav class="module-nav">
+                <a href="../../index.html" class="nav-prev">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    Back to Home
+                </a>
+                <a href="quality-control.html" class="nav-next">
+                    Next: Quality Control
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </a>
+            </nav>
+
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+                <p class="footer-copyright">© 2026 GeneStudy. Built for learning.</p>
+                <p class="footer-copyright">Module 1: The Foundation</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../../js/navigation.js"></script>
+    <script src="../../js/animations.js"></script>
+    <script src="../../js/interactions.js"></script>
+
+    <script>
+        // Layer Information Data
+        const layerData = {
+            wall: {
+                title: '🧱 Cell Wall',
+                description: 'The outer perimeter found only in <strong>plants, bacteria, and fungi</strong>. Made of cellulose (plants), peptidoglycan (bacteria), or chitin (fungi).',
+                details: '<span class="badge badge-warning">Requires enzymatic or mechanical disruption</span>'
+            },
+            membrane: {
+                title: '🔶 Cell Membrane',
+                description: 'The <strong>phospholipid bilayer</strong> that surrounds all cells. Acts as a selective barrier controlling what enters and exits.',
+                details: '<span class="badge badge-primary">Dissolved by detergents (SDS, Triton X-100)</span>'
+            },
+            cytoplasm: {
+                title: '💧 Cytoplasm',
+                description: 'The gel-like fluid inside the cell containing organelles, proteins, and other molecules. Once membranes are disrupted, this becomes the <strong>lysate</strong>.',
+                details: '<span class="badge badge-gray">Contains contaminating proteins</span>'
+            },
+            nucleus: {
+                title: '⭕ Nuclear Membrane',
+                description: 'The double membrane surrounding the nucleus in <strong>eukaryotes</strong>. This is the final barrier protecting the DNA.',
+                details: '<span class="badge badge-accent">Not present in prokaryotes (bacteria)</span>'
+            },
+            dna: {
+                title: '🧬 DNA (The Target)',
+                description: 'The genetic material we\'re trying to isolate! Double-stranded helix containing all the organism\'s genetic information.',
+                details: '<span class="badge badge-success">Your extraction target!</span>'
+            }
+        };
+
+        // Show layer information
+        function showLayerInfo(layer) {
+            const data = layerData[layer];
+            const infoPanel = document.getElementById('layerInfo');
+
+            // Update active states
+            document.querySelectorAll('.cell-layer').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelector(`[data-layer="${layer}"]`).classList.add('active');
+
+            // Update info panel
+            document.getElementById('layerTitle').innerHTML = data.title;
+            document.getElementById('layerDescription').innerHTML = data.description;
+            document.getElementById('layerDetails').innerHTML = data.details;
+
+            // Add animation
+            infoPanel.style.animation = 'none';
+            infoPanel.offsetHeight; // Trigger reflow
+            infoPanel.style.animation = 'fadeIn 0.3s ease';
+        }
+
+        // Spin Column Carousel
+        const spinCarousel = {
+            currentStep: 0,
+            totalSteps: 4,
+
+            init() {
+                document.getElementById('prevStep').addEventListener('click', () => this.prev());
+                document.getElementById('nextStep').addEventListener('click', () => this.next());
+
+                document.querySelectorAll('.step-dot').forEach(dot => {
+                    dot.addEventListener('click', () => {
+                        this.goTo(parseInt(dot.dataset.step));
+                    });
+                });
+
+                this.updateTube();
+            },
+
+            prev() {
+                if (this.currentStep > 0) {
+                    this.currentStep--;
+                    this.update();
+                }
+            },
+
+            next() {
+                if (this.currentStep < this.totalSteps - 1) {
+                    this.currentStep++;
+                    this.update();
+                }
+            },
+
+            goTo(step) {
+                this.currentStep = step;
+                this.update();
+            },
+
+            update() {
+                // Update step content
+                document.querySelectorAll('.carousel-step').forEach((step, i) => {
+                    step.classList.toggle('active', i === this.currentStep);
+                });
+
+                // Update dots
+                document.querySelectorAll('.step-dot').forEach((dot, i) => {
+                    dot.classList.remove('active', 'completed');
+                    if (i === this.currentStep) dot.classList.add('active');
+                    if (i < this.currentStep) dot.classList.add('completed');
+                });
+
+                // Update buttons
+                document.getElementById('prevStep').disabled = this.currentStep === 0;
+                const nextBtn = document.getElementById('nextStep');
+                nextBtn.disabled = this.currentStep === this.totalSteps - 1;
+                nextBtn.innerHTML = this.currentStep === this.totalSteps - 1 ?
+                    'Complete! ✓' :
+                    'Next Step <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+
+                // Update tube visualization
+                this.updateTube();
+            },
+
+            updateTube() {
+                const lysate = document.getElementById('lysate');
+                const dnaOnFilter = document.getElementById('dnaOnFilter');
+                const washBuffer = document.getElementById('washBuffer');
+                const elutedDna = document.getElementById('elutedDna');
+
+                // Reset all
+                lysate.setAttribute('opacity', '0');
+                dnaOnFilter.setAttribute('opacity', '0');
+                washBuffer.setAttribute('opacity', '0');
+                elutedDna.setAttribute('opacity', '0');
+
+                switch (this.currentStep) {
+                    case 0: // Lysis
+                        lysate.setAttribute('opacity', '1');
+                        lysate.innerHTML = '<animate attributeName="height" from="0" to="100" dur="0.5s" fill="freeze"/>';
+                        break;
+                    case 1: // Binding
+                        dnaOnFilter.setAttribute('opacity', '1');
+                        break;
+                    case 2: // Wash
+                        dnaOnFilter.setAttribute('opacity', '1');
+                        washBuffer.setAttribute('opacity', '0.6');
+                        break;
+                    case 3: // Elution
+                        elutedDna.setAttribute('opacity', '1');
+                        break;
+                }
+            }
+        };
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            spinCarousel.init();
+
+            // Auto-select first layer
+            setTimeout(() => showLayerInfo('wall'), 500);
+        });
+    </script>
+</body>
+
+</html>

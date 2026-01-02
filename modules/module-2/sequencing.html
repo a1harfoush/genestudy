@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Learn DNA sequencing - Sanger sequencing and Next-Generation Sequencing (NGS) methods.">
+    <title>DNA Sequencing | Module 2 | GeneStudy</title>
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
+
+    <link rel="stylesheet" href="../../css/reset.css">
+    <link rel="stylesheet" href="../../css/variables.css">
+    <link rel="stylesheet" href="../../css/typography.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/main.css">
+
+    <style>
+        /* Sequencing Page Styles */
+
+        /* Method Tabs */
+        .method-tabs {
+            display: flex;
+            gap: var(--space-2);
+            justify-content: center;
+            margin-bottom: var(--space-8);
+        }
+
+        .method-tab {
+            padding: var(--space-3) var(--space-6);
+            border-radius: var(--radius-full);
+            font-weight: var(--font-semibold);
+            transition: all var(--transition-fast);
+            border: 2px solid var(--gray-200);
+            background: var(--bg-card);
+        }
+
+        .method-tab:hover {
+            border-color: var(--primary-300);
+        }
+
+        .method-tab.active {
+            background: var(--primary-500);
+            color: white;
+            border-color: var(--primary-500);
+        }
+
+        .method-content {
+            display: none;
+        }
+
+        .method-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Chromatogram Visualization */
+        .chromatogram-container {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            overflow: hidden;
+        }
+
+        .chromatogram-display {
+            background: #0a0a15;
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            margin-bottom: var(--space-4);
+        }
+
+        .chromatogram-svg {
+            width: 100%;
+            height: 200px;
+        }
+
+        .sequence-readout {
+            font-family: var(--font-mono);
+            font-size: var(--text-2xl);
+            text-align: center;
+            letter-spacing: 4px;
+            padding: var(--space-4);
+            background: #0a0a15;
+            border-radius: var(--radius-lg);
+        }
+
+        .base-a {
+            color: #22C55E;
+        }
+
+        .base-t {
+            color: #EF4444;
+        }
+
+        .base-c {
+            color: #3B6EF6;
+        }
+
+        .base-g {
+            color: #F59E0B;
+        }
+
+        /* ddNTP Explanation */
+        .ddntp-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-4);
+        }
+
+        .ddntp-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            text-align: center;
+            border: 3px solid transparent;
+            transition: all var(--transition-fast);
+        }
+
+        .ddntp-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .ddntp-card.a {
+            border-color: #22C55E;
+        }
+
+        .ddntp-card.t {
+            border-color: #EF4444;
+        }
+
+        .ddntp-card.c {
+            border-color: #3B6EF6;
+        }
+
+        .ddntp-card.g {
+            border-color: #F59E0B;
+        }
+
+        .ddntp-letter {
+            font-size: var(--text-4xl);
+            font-weight: var(--font-bold);
+        }
+
+        .ddntp-name {
+            font-size: var(--text-sm);
+            color: var(--gray-500);
+            margin-top: var(--space-2);
+        }
+
+        /* NGS Platform Cards */
+        .platform-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-6);
+        }
+
+        .platform-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            transition: all var(--transition-base);
+        }
+
+        .platform-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .platform-header {
+            padding: var(--space-5);
+            color: white;
+        }
+
+        .platform-header.illumina {
+            background: linear-gradient(135deg, #3B6EF6, #2952CC);
+        }
+
+        .platform-header.pacbio {
+            background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+        }
+
+        .platform-header.nanopore {
+            background: linear-gradient(135deg, #14B8A6, #0D9488);
+        }
+
+        .platform-name {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-1);
+        }
+
+        .platform-tech {
+            font-size: var(--text-sm);
+            opacity: 0.9;
+        }
+
+        .platform-body {
+            padding: var(--space-5);
+        }
+
+        .platform-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-2) 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .platform-stat:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: var(--gray-600);
+            font-size: var(--text-sm);
+        }
+
+        .stat-value {
+            font-weight: var(--font-semibold);
+            color: var(--gray-900);
+        }
+
+        /* Comparison Timeline */
+        .generation-timeline {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: var(--space-8);
+            background: linear-gradient(135deg, var(--gray-50), var(--gray-100));
+            border-radius: var(--radius-xl);
+            position: relative;
+        }
+
+        .generation-timeline::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 15%;
+            right: 15%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gray-400), var(--primary-500), var(--accent-500));
+            border-radius: 2px;
+            z-index: 0;
+        }
+
+        .generation-item {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .generation-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto var(--space-4);
+            border: 4px solid var(--gray-200);
+        }
+
+        .generation-item:nth-child(1) .generation-circle {
+            border-color: var(--gray-400);
+        }
+
+        .generation-item:nth-child(2) .generation-circle {
+            border-color: var(--primary-500);
+        }
+
+        .generation-item:nth-child(3) .generation-circle {
+            border-color: var(--accent-500);
+        }
+
+        .generation-label {
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-1);
+        }
+
+        .generation-year {
+            font-size: var(--text-sm);
+            color: var(--gray-500);
+        }
+
+        /* Sanger Steps */
+        .sanger-workflow {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-4);
+        }
+
+        .sanger-step {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: var(--space-5);
+            text-align: center;
+            position: relative;
+        }
+
+        .sanger-step::after {
+            content: '→';
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 24px;
+            color: var(--gray-300);
+        }
+
+        .sanger-step:last-child::after {
+            display: none;
+        }
+
+        .step-icon {
+            font-size: 40px;
+            margin-bottom: var(--space-3);
+        }
+
+        .step-title {
+            font-weight: var(--font-semibold);
+            margin-bottom: var(--space-2);
+        }
+
+        .step-desc {
+            font-size: var(--text-sm);
+            color: var(--gray-600);
+        }
+
+        /* Comparison Table */
+        .seq-comparison {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .seq-comparison th,
+        .seq-comparison td {
+            padding: var(--space-4);
+            text-align: left;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .seq-comparison thead th {
+            background: var(--gray-900);
+            color: white;
+        }
+
+        .seq-comparison thead th:nth-child(2) {
+            background: var(--gray-700);
+        }
+
+        .seq-comparison thead th:nth-child(3) {
+            background: var(--primary-500);
+        }
+
+        .seq-comparison tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        /* Module Navigation */
+        .module-nav {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-6) 0;
+            border-top: 1px solid var(--gray-200);
+            margin-top: var(--space-12);
+        }
+
+        .nav-prev,
+        .nav-next {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--gray-600);
+            font-weight: var(--font-medium);
+            transition: color var(--transition-fast);
+        }
+
+        .nav-prev:hover,
+        .nav-next:hover {
+            color: var(--primary-500);
+        }
+
+        @media (max-width: 768px) {
+            .sanger-workflow {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .sanger-step::after {
+                display: none;
+            }
+
+            .ddntp-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="../../index.html" class="logo">
+                <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="url(#logo-gradient)" stroke-width="2" fill="none" />
+                    <path d="M12 10 Q20 20, 12 30 M28 10 Q20 20, 28 30" stroke="url(#logo-gradient)" stroke-width="2"
+                        fill="none" />
+                    <circle cx="12" cy="14" r="3" fill="#3B6EF6" />
+                    <circle cx="28" cy="14" r="3" fill="#14B8A6" />
+                    <circle cx="12" cy="26" r="3" fill="#14B8A6" />
+                    <circle cx="28" cy="26" r="3" fill="#3B6EF6" />
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#3B6EF6" />
+                            <stop offset="100%" stop-color="#14B8A6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>GeneStudy</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../module-1/dna-extraction.html" class="nav-link">Module 1</a>
+                <a href="gel-electrophoresis.html" class="nav-link active">Module 2</a>
+                <a href="../module-3/gene-therapy.html" class="nav-link">Module 3</a>
+                <a href="../../simulations/index.html" class="nav-link">Lab Sims</a>
+            </nav>
+
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Page Content -->
+    <div class="page-wrapper">
+        <div class="page-header">
+            <div class="container">
+                <nav class="breadcrumbs" style="justify-content: center;">
+                    <a href="../../index.html">Home</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <a href="gel-electrophoresis.html">Module 2</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Sequencing</span>
+                </nav>
+                <h1 class="page-title">DNA Sequencing</h1>
+                <p class="page-subtitle">Reading the genetic code — base by base</p>
+            </div>
+        </div>
+
+        <main class="container">
+
+            <!-- Introduction -->
+            <section class="section-sm" data-reveal>
+                <div class="card"
+                    style="background: linear-gradient(135deg, var(--primary-50), var(--accent-50)); border: none;">
+                    <div class="flex items-center gap-4" style="flex-wrap: wrap;">
+                        <div style="font-size: 48px;">📖</div>
+                        <div>
+                            <h3 style="margin-bottom: var(--space-2);">Reading the Code</h3>
+                            <p style="margin: 0; color: var(--gray-700);">
+                                DNA sequencing determines the exact order of bases (A, T, C, G) in a DNA molecule. From
+                                the
+                                <strong>Sanger method</strong> of the 1970s to today's <strong>Next-Generation
+                                    Sequencing (NGS)</strong>,
+                                we can now read entire genomes in hours instead of years.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Generations Timeline -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-primary">Evolution</span>
+                    <h2>Sequencing Generations</h2>
+                </div>
+
+                <div class="generation-timeline">
+                    <div class="generation-item">
+                        <div class="generation-circle">1️⃣</div>
+                        <div class="generation-label">1st Generation</div>
+                        <div class="generation-year">Sanger (1977)</div>
+                        <p class="text-small text-muted mt-2">Chain termination</p>
+                    </div>
+
+                    <div class="generation-item">
+                        <div class="generation-circle">2️⃣</div>
+                        <div class="generation-label">2nd Generation</div>
+                        <div class="generation-year">NGS (2005+)</div>
+                        <p class="text-small text-muted mt-2">Massively parallel</p>
+                    </div>
+
+                    <div class="generation-item">
+                        <div class="generation-circle">3️⃣</div>
+                        <div class="generation-label">3rd Generation</div>
+                        <div class="generation-year">Long-read (2010+)</div>
+                        <p class="text-small text-muted mt-2">Single molecule</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Method Tabs -->
+            <section class="section" data-reveal>
+                <div class="method-tabs">
+                    <button class="method-tab active" data-method="sanger">🔬 Sanger Sequencing</button>
+                    <button class="method-tab" data-method="ngs">⚡ Next-Gen (NGS)</button>
+                </div>
+
+                <!-- Sanger Content -->
+                <div class="method-content active" id="sanger-content">
+                    <div class="text-center mb-8">
+                        <h2>Sanger Sequencing</h2>
+                        <p class="lead">The "chain termination" method — gold standard for accuracy</p>
+                    </div>
+
+                    <!-- The Key Concept -->
+                    <div class="card mb-8" style="background: linear-gradient(135deg, var(--primary-50), white);">
+                        <h4>💡 The Key Insight: ddNTPs</h4>
+                        <p>Sanger sequencing uses special nucleotides called <strong>dideoxynucleotides
+                                (ddNTPs)</strong> that
+                            <strong>terminate</strong> DNA synthesis when incorporated. Each ddNTP is labeled with a
+                            different
+                            fluorescent color.
+                        </p>
+
+                        <div class="ddntp-grid mt-6">
+                            <div class="ddntp-card a">
+                                <div class="ddntp-letter base-a">A</div>
+                                <div class="ddntp-name">ddATP</div>
+                            </div>
+                            <div class="ddntp-card t">
+                                <div class="ddntp-letter base-t">T</div>
+                                <div class="ddntp-name">ddTTP</div>
+                            </div>
+                            <div class="ddntp-card c">
+                                <div class="ddntp-letter base-c">C</div>
+                                <div class="ddntp-name">ddCTP</div>
+                            </div>
+                            <div class="ddntp-card g">
+                                <div class="ddntp-letter base-g">G</div>
+                                <div class="ddntp-name">ddGTP</div>
+                            </div>
+                        </div>
+
+                        <p class="text-small text-muted mt-4">The <strong>missing 3'-OH</strong> on ddNTPs prevents the
+                            next nucleotide from being added, stopping chain extension.</p>
+                    </div>
+
+                    <!-- Workflow -->
+                    <h3 class="mb-4">The Sanger Workflow</h3>
+                    <div class="sanger-workflow mb-8">
+                        <div class="sanger-step">
+                            <div class="step-icon">🧬</div>
+                            <div class="step-title">1. Template + Primer</div>
+                            <div class="step-desc">Start with ssDNA template and primer</div>
+                        </div>
+
+                        <div class="sanger-step">
+                            <div class="step-icon">🧱</div>
+                            <div class="step-title">2. Extension</div>
+                            <div class="step-desc">Add dNTPs, ddNTPs, and DNA polymerase</div>
+                        </div>
+
+                        <div class="sanger-step">
+                            <div class="step-icon">⚡</div>
+                            <div class="step-title">3. Electrophoresis</div>
+                            <div class="step-desc">Separate fragments by size</div>
+                        </div>
+
+                        <div class="sanger-step">
+                            <div class="step-icon">📊</div>
+                            <div class="step-title">4. Detection</div>
+                            <div class="step-desc">Read fluorescence = sequence</div>
+                        </div>
+                    </div>
+
+                    <!-- Chromatogram -->
+                    <h3 class="mb-4">Reading a Chromatogram</h3>
+                    <div class="chromatogram-container">
+                        <div class="chromatogram-display">
+                            <svg class="chromatogram-svg" id="chromatogram" viewBox="0 0 600 200">
+                                <!-- Will be populated by JS -->
+                            </svg>
+                        </div>
+
+                        <div class="sequence-readout" id="sequenceReadout">
+                            <span class="base-a">A</span><span class="base-t">T</span><span class="base-g">G</span><span
+                                class="base-c">C</span><span class="base-a">A</span><span class="base-t">T</span><span
+                                class="base-c">C</span><span class="base-g">G</span><span class="base-a">A</span><span
+                                class="base-t">T</span><span class="base-c">C</span><span class="base-g">G</span>
+                        </div>
+
+                        <p class="text-center text-muted mt-4" style="color: var(--gray-400);">Each peak represents a
+                            terminated fragment. Peak color = base identity.</p>
+                    </div>
+                </div>
+
+                <!-- NGS Content -->
+                <div class="method-content" id="ngs-content">
+                    <div class="text-center mb-8">
+                        <h2>Next-Generation Sequencing</h2>
+                        <p class="lead">Massively parallel sequencing — millions of reads at once</p>
+                    </div>
+
+                    <!-- The Key Difference -->
+                    <div class="card mb-8" style="background: linear-gradient(135deg, var(--accent-50), white);">
+                        <h4>⚡ What Makes NGS Different?</h4>
+                        <p>Instead of sequencing one fragment at a time, NGS sequences <strong>millions of fragments
+                                simultaneously</strong>. The DNA is fragmented, adapters are added, and each fragment is
+                            sequenced
+                            in parallel on a flow cell.</p>
+
+                        <div class="grid grid-cols-3 mt-6" style="gap: var(--space-4);">
+                            <div class="text-center">
+                                <div style="font-size: 48px;">🧩</div>
+                                <h5>Fragment</h5>
+                                <p class="text-small text-muted">Break DNA into short pieces</p>
+                            </div>
+                            <div class="text-center">
+                                <div style="font-size: 48px;">📎</div>
+                                <h5>Attach Adapters</h5>
+                                <p class="text-small text-muted">Add sequencing adapters</p>
+                            </div>
+                            <div class="text-center">
+                                <div style="font-size: 48px;">🔬</div>
+                                <h5>Sequence All</h5>
+                                <p class="text-small text-muted">Millions of reads in parallel</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Platforms -->
+                    <h3 class="mb-4">Major NGS Platforms</h3>
+                    <div class="platform-grid mb-8">
+                        <div class="platform-card">
+                            <div class="platform-header illumina">
+                                <div class="platform-name">Illumina</div>
+                                <div class="platform-tech">Sequencing by Synthesis (SBS)</div>
+                            </div>
+                            <div class="platform-body">
+                                <div class="platform-stat">
+                                    <span class="stat-label">Read Length</span>
+                                    <span class="stat-value">75-300 bp</span>
+                                </div>
+                                <div class="platform-stat">
+                                    <span class="stat-label">Throughput</span>
+                                    <span class="stat-value">Very High</span>
+                                </div>
+                                <div class="platform-stat">
+                                    <span class="stat-label">Accuracy</span>
+                                    <span class="stat-value">>99.9%</span>
+                                </div>
+                                <div class="platform-stat">
+                                    <span class="stat-label">Best For</span>
+                                    <span class="stat-value">Whole genome, RNA-seq</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="platform-card">
+                            <div class="platform-header pacbio">
+                                <div class="platform-name">PacBio</div>
+                                <div class="platform-tech">Single Molecule Real-Time (SMRT)</div>
+                            </div>
+                            <div class="platform-body">
+                                <div class="platform-stat">
+                                    <span class="stat-label">Read Length</span>
+                                    <span class="stat-value">10-25 kb</span>
+                                </div>
+                                <div class="platform-stat">
+                                    <span class="stat-label">Throughput</span>
+                                    <span class="stat-value">Medium</span>
+                                </div>
+                                <div class="platform-stat">
+                                    <span class="stat-label">Accuracy</span>
+                                    <span class="stat-value">~99% (HiFi)</span>
+                                </div>
+                                <div class="platform-stat">
+                                    <span class="stat-label">Best For</span>
+                                    <span class="stat-value">Structural variants, assembly</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="platform-card">
+                            <div class="platform-header nanopore">
+                                <div class="platform-name">Oxford Nanopore</div>
+                                <div class="platform-tech">Nanopore Sensing</div>
+                            </div>
+                            <div class="platform-body">
+                                <div class="platform-stat">
+                                    <span class="stat-label">Read Length</span>
+                                    <span class="stat-value">10 kb - 2 Mb!</span>
+                                </div>
+                                <div class="platform-stat">
+                                    <span class="stat-label">Throughput</span>
+                                    <span class="stat-value">Variable</span>
+                                </div>
+                                <div class="platform-stat">
+                                    <span class="stat-label">Accuracy</span>
+                                    <span class="stat-value">~98-99%</span>
+                                </div>
+                                <div class="platform-stat">
+                                    <span class="stat-label">Best For</span>
+                                    <span class="stat-value">Portable, real-time, long reads</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Comparison Table -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-primary">Head to Head</span>
+                    <h2>Sanger vs NGS</h2>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="seq-comparison">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Sanger</th>
+                                <th>NGS (Illumina)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Throughput</strong></td>
+                                <td>1 read at a time</td>
+                                <td>Millions of reads</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Read length</strong></td>
+                                <td>~700-1000 bp</td>
+                                <td>75-300 bp (short-read)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Accuracy</strong></td>
+                                <td>99.99%</td>
+                                <td>99.9%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Cost per base</strong></td>
+                                <td>Higher</td>
+                                <td>Much lower</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Time</strong></td>
+                                <td>Hours per sample</td>
+                                <td>Hours for whole genome</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Best for</strong></td>
+                                <td>Single gene, validation</td>
+                                <td>Whole genome, transcriptome</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Data analysis</strong></td>
+                                <td>Simple</td>
+                                <td>Complex (bioinformatics)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Key Takeaways -->
+            <section class="section" data-reveal>
+                <div class="card"
+                    style="background: linear-gradient(135deg, var(--gray-900), var(--gray-800)); color: white;">
+                    <h3 style="color: white; margin-bottom: var(--space-4);">📋 Key Takeaways</h3>
+                    <div class="grid grid-cols-2" style="gap: var(--space-6);">
+                        <div>
+                            <h5 style="color: var(--accent-400);">Sanger Sequencing</h5>
+                            <ul style="padding-left: var(--space-5); color: var(--gray-300);">
+                                <li>Uses <strong style="color: white;">ddNTPs</strong> to terminate chains</li>
+                                <li><strong style="color: white;">Gold standard</strong> for accuracy</li>
+                                <li>Best for <strong style="color: white;">single genes</strong> or validation</li>
+                                <li>Output: <strong style="color: white;">chromatogram</strong></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 style="color: var(--accent-400);">NGS</h5>
+                            <ul style="padding-left: var(--space-5); color: var(--gray-300);">
+                                <li><strong style="color: white;">Massively parallel</strong> — millions at once</li>
+                                <li>Requires <strong style="color: white;">bioinformatics</strong> analysis</li>
+                                <li>Best for <strong style="color: white;">genomes, transcriptomes</strong></li>
+                                <li>Many platforms: <strong style="color: white;">Illumina, PacBio, Nanopore</strong>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module Navigation -->
+            <nav class="module-nav">
+                <a href="blotting.html" class="nav-prev">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    Previous: Blotting Techniques
+                </a>
+                <a href="../module-3/gene-therapy.html" class="nav-next">
+                    Next: Module 3 - Gene Therapy
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </a>
+            </nav>
+
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+                <p class="footer-copyright">© 2026 GeneStudy. Built for learning.</p>
+                <p class="footer-copyright">Module 2: Analysis & Sequencing</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../../js/navigation.js"></script>
+    <script src="../../js/animations.js"></script>
+
+    <script>
+        // Method tabs
+        document.querySelectorAll('.method-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const method = tab.dataset.method;
+
+                document.querySelectorAll('.method-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.method-content').forEach(c => c.classList.remove('active'));
+
+                tab.classList.add('active');
+                document.getElementById(`${method}-content`).classList.add('active');
+            });
+        });
+
+        // Draw chromatogram
+        function drawChromatogram() {
+            const svg = document.getElementById('chromatogram');
+            const sequence = 'ATGCATCGATCG';
+            const colors = { A: '#22C55E', T: '#EF4444', C: '#3B6EF6', G: '#F59E0B' };
+
+            let paths = { A: '', T: '', C: '', G: '' };
+            const width = 600;
+            const height = 200;
+            const baseWidth = width / sequence.length;
+
+            sequence.split('').forEach((base, i) => {
+                const x = i * baseWidth + baseWidth / 2;
+                const peakHeight = 80 + Math.random() * 40;
+
+                // Generate peak curve
+                Object.keys(paths).forEach(b => {
+                    const y = b === base ? height - peakHeight : height - 20 - Math.random() * 10;
+                    const prevX = (i - 0.5) * baseWidth + baseWidth / 2;
+                    const nextX = (i + 0.5) * baseWidth + baseWidth / 2;
+
+                    if (i === 0) {
+                        paths[b] = `M ${x - baseWidth / 2} ${height - 20} `;
+                    }
+
+                    if (b === base) {
+                        paths[b] += `Q ${prevX} ${y} ${x} ${y} Q ${nextX} ${y} ${x + baseWidth / 4} ${height - 20} `;
+                    }
+                });
+            });
+
+            // Draw paths
+            Object.entries(paths).forEach(([base, path]) => {
+                if (path) {
+                    const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    pathEl.setAttribute('d', path);
+                    pathEl.setAttribute('fill', 'none');
+                    pathEl.setAttribute('stroke', colors[base]);
+                    pathEl.setAttribute('stroke-width', '2');
+                    pathEl.setAttribute('opacity', '0.8');
+                    svg.appendChild(pathEl);
+                }
+            });
+
+            // Draw simple peaks for each base
+            sequence.split('').forEach((base, i) => {
+                const x = i * baseWidth + baseWidth / 2;
+                const peakHeight = 80 + Math.random() * 40;
+
+                // Draw peak
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                const startY = height - 10;
+                const peakY = height - peakHeight;
+
+                path.setAttribute('d', `
+          M ${x - baseWidth / 3} ${startY}
+          Q ${x} ${peakY} ${x + baseWidth / 3} ${startY}
+        `);
+                path.setAttribute('fill', 'none');
+                path.setAttribute('stroke', colors[base]);
+                path.setAttribute('stroke-width', '3');
+                svg.appendChild(path);
+            });
+        }
+
+        drawChromatogram();
+    </script>
+</body>
+
+</html>

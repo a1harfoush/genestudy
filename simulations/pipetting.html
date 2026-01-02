@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Practice micropipetting technique in this interactive simulation.">
+    <title>Pipetting Practice | Lab Simulations | GeneStudy</title>
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
+
+    <link rel="stylesheet" href="../css/reset.css">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/typography.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/main.css">
+
+    <style>
+        /* Pipetting Simulation Styles */
+
+        .sim-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 280px;
+            gap: var(--space-6);
+            min-height: calc(100vh - 200px);
+        }
+
+        /* Left Panel - Instructions */
+        .instructions-panel {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-5);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .instruction-step {
+            display: flex;
+            gap: var(--space-3);
+            padding: var(--space-3) 0;
+            border-bottom: 1px solid var(--gray-100);
+            opacity: 0.5;
+            transition: all 0.3s ease;
+        }
+
+        .instruction-step.active {
+            opacity: 1;
+            background: var(--primary-50);
+            margin: 0 calc(-1 * var(--space-5));
+            padding-left: var(--space-5);
+            padding-right: var(--space-5);
+        }
+
+        .instruction-step.completed {
+            opacity: 0.7;
+        }
+
+        .instruction-step.completed .step-num {
+            background: var(--success);
+        }
+
+        .step-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--gray-300);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-sm);
+            font-weight: var(--font-bold);
+            flex-shrink: 0;
+        }
+
+        .step-num.active {
+            background: var(--primary-500);
+        }
+
+        .step-content h4 {
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
+            margin-bottom: var(--space-1);
+        }
+
+        .step-content p {
+            font-size: var(--text-xs);
+            color: var(--gray-500);
+        }
+
+        /* Center - Workbench */
+        .workbench {
+            background: linear-gradient(180deg, #e8e8e8 0%, #d0d0d0 100%);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .workbench-surface {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        /* Pipette */
+        .pipette {
+            position: absolute;
+            width: 40px;
+            height: 200px;
+            cursor: grab;
+            transition: transform 0.1s ease;
+            z-index: 10;
+        }
+
+        .pipette:active {
+            cursor: grabbing;
+        }
+
+        .pipette-body {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #4a4a4a, #6a6a6a, #4a4a4a);
+            border-radius: 8px 8px 4px 4px;
+            position: relative;
+        }
+
+        .pipette-display {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a1a;
+            color: #00ff00;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            padding: 4px 6px;
+            border-radius: 4px;
+            width: 30px;
+            text-align: center;
+        }
+
+        .pipette-button {
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 30px;
+            background: linear-gradient(180deg, #3B6EF6, #2952CC);
+            border-radius: 4px 4px 0 0;
+            cursor: pointer;
+        }
+
+        .pipette-button:hover {
+            background: linear-gradient(180deg, #5284F7, #3B6EF6);
+        }
+
+        .pipette-tip {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 50px;
+            background: linear-gradient(180deg, #fff 0%, #e0e0e0 100%);
+            border-radius: 0 0 2px 2px;
+        }
+
+        .pipette-tip.has-liquid {
+            background: linear-gradient(180deg, #fff 0%, #e0e0e0 50%, #3B6EF6 50%, #2952CC 100%);
+        }
+
+        .pipette-tip.empty {
+            background: linear-gradient(180deg, #fff 0%, #e0e0e0 100%);
+        }
+
+        /* Tip Box */
+        .tip-box {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 150px;
+            height: 100px;
+            background: #f5f5f5;
+            border: 3px solid #ccc;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 2px;
+            padding: 8px;
+        }
+
+        .tip-slot {
+            background: #ddd;
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .tip-slot.has-tip::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #fff, #e0e0e0);
+            border-radius: 0 0 2px 2px;
+        }
+
+        .tip-slot.pickup-zone {
+            animation: pulse-zone 1s infinite;
+        }
+
+        @keyframes pulse-zone {
+
+            0%,
+            100% {
+                background: #ddd;
+            }
+
+            50% {
+                background: var(--primary-200);
+            }
+        }
+
+        /* Tubes */
+        .tube-rack {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: var(--space-4);
+        }
+
+        .tube {
+            width: 50px;
+            height: 120px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.3));
+            border: 2px solid #ccc;
+            border-radius: 0 0 25px 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tube-label {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: var(--text-xs);
+            font-weight: var(--font-bold);
+            white-space: nowrap;
+        }
+
+        .tube-liquid {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg, rgba(59, 110, 246, 0.6), rgba(59, 110, 246, 0.8));
+            transition: height 0.3s ease;
+        }
+
+        .tube.source .tube-liquid {
+            height: 80%;
+        }
+
+        .tube.destination .tube-liquid {
+            height: 0%;
+        }
+
+        .tube.active {
+            border-color: var(--primary-500);
+            box-shadow: 0 0 15px rgba(59, 110, 246, 0.3);
+        }
+
+        /* Waste Container */
+        .waste-bin {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 80px;
+            height: 60px;
+            background: #f44336;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: var(--text-xs);
+            font-weight: var(--font-bold);
+        }
+
+        /* Right Panel - Score & Controls */
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+
+        .score-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-5);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .score-header {
+            text-align: center;
+            margin-bottom: var(--space-4);
+        }
+
+        .score-value {
+            font-size: var(--text-4xl);
+            font-weight: var(--font-bold);
+            color: var(--primary-500);
+        }
+
+        .score-label {
+            font-size: var(--text-sm);
+            color: var(--gray-500);
+        }
+
+        .stats-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: var(--text-sm);
+        }
+
+        .stat-row span:first-child {
+            color: var(--gray-500);
+        }
+
+        .stat-row span:last-child {
+            font-weight: var(--font-semibold);
+        }
+
+        /* Volume Selector */
+        .volume-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-5);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .volume-display {
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: var(--text-3xl);
+            font-weight: var(--font-bold);
+            color: var(--primary-600);
+            margin-bottom: var(--space-4);
+        }
+
+        .volume-display span {
+            font-size: var(--text-lg);
+            color: var(--gray-500);
+        }
+
+        .volume-slider {
+            width: 100%;
+            margin-bottom: var(--space-4);
+        }
+
+        .target-volume {
+            text-align: center;
+            padding: var(--space-3);
+            background: var(--gray-100);
+            border-radius: var(--radius-md);
+        }
+
+        .target-volume .label {
+            font-size: var(--text-xs);
+            color: var(--gray-500);
+            display: block;
+        }
+
+        .target-volume .value {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            color: var(--accent-600);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .action-btn {
+            padding: var(--space-3);
+            border: none;
+            border-radius: var(--radius-lg);
+            font-weight: var(--font-semibold);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .action-btn.primary {
+            background: var(--primary-500);
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background: var(--primary-600);
+        }
+
+        .action-btn.primary:disabled {
+            background: var(--gray-300);
+            cursor: not-allowed;
+        }
+
+        .action-btn.secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .action-btn.secondary:hover {
+            background: var(--gray-200);
+        }
+
+        /* Feedback Toast */
+        .feedback-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: var(--space-4) var(--space-6);
+            border-radius: var(--radius-lg);
+            font-weight: var(--font-semibold);
+            box-shadow: var(--shadow-xl);
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .feedback-toast.visible {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .feedback-toast.success {
+            background: var(--success);
+            color: white;
+        }
+
+        .feedback-toast.error {
+            background: var(--error);
+            color: white;
+        }
+
+        .feedback-toast.info {
+            background: var(--primary-500);
+            color: white;
+        }
+
+        @media (max-width: 1024px) {
+            .sim-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 400px auto;
+            }
+
+            .instructions-panel {
+                order: 1;
+            }
+
+            .workbench {
+                order: 2;
+            }
+
+            .control-panel {
+                order: 3;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .score-card,
+            .volume-card {
+                flex: 1;
+                min-width: 200px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="../index.html" class="logo">
+                <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="url(#logo-gradient)" stroke-width="2" fill="none" />
+                    <path d="M12 10 Q20 20, 12 30 M28 10 Q20 20, 28 30" stroke="url(#logo-gradient)" stroke-width="2"
+                        fill="none" />
+                    <circle cx="12" cy="14" r="3" fill="#3B6EF6" />
+                    <circle cx="28" cy="14" r="3" fill="#14B8A6" />
+                    <circle cx="12" cy="26" r="3" fill="#14B8A6" />
+                    <circle cx="28" cy="26" r="3" fill="#3B6EF6" />
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#3B6EF6" />
+                            <stop offset="100%" stop-color="#14B8A6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>GeneStudy</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../modules/module-1/dna-extraction.html" class="nav-link">Module 1</a>
+                <a href="../modules/module-2/gel-electrophoresis.html" class="nav-link">Module 2</a>
+                <a href="../modules/module-3/gene-therapy.html" class="nav-link">Module 3</a>
+                <a href="index.html" class="nav-link active">Lab Sims</a>
+            </nav>
+
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <div class="page-header" style="padding: var(--space-4) 0;">
+        <div class="container">
+            <nav class="breadcrumbs">
+                <a href="../index.html">Home</a>
+                <span class="breadcrumb-separator">/</span>
+                <a href="index.html">Lab Sims</a>
+                <span class="breadcrumb-separator">/</span>
+                <span class="breadcrumb-current">Pipetting Practice</span>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Simulation -->
+    <main class="container" style="padding-bottom: var(--space-8);">
+        <div class="sim-container">
+
+            <!-- Left Panel - Instructions -->
+            <div class="instructions-panel">
+                <h3 style="margin-bottom: var(--space-4);">📋 Steps</h3>
+
+                <div class="instruction-step active" data-step="1">
+                    <div class="step-num active">1</div>
+                    <div class="step-content">
+                        <h4>Set Volume</h4>
+                        <p>Adjust the pipette to match the target volume</p>
+                    </div>
+                </div>
+
+                <div class="instruction-step" data-step="2">
+                    <div class="step-num">2</div>
+                    <div class="step-content">
+                        <h4>Attach Tip</h4>
+                        <p>Click the tip box to attach a new tip</p>
+                    </div>
+                </div>
+
+                <div class="instruction-step" data-step="3">
+                    <div class="step-num">3</div>
+                    <div class="step-content">
+                        <h4>Aspirate</h4>
+                        <p>Click the source tube to draw up liquid</p>
+                    </div>
+                </div>
+
+                <div class="instruction-step" data-step="4">
+                    <div class="step-num">4</div>
+                    <div class="step-content">
+                        <h4>Dispense</h4>
+                        <p>Click the destination tube to release liquid</p>
+                    </div>
+                </div>
+
+                <div class="instruction-step" data-step="5">
+                    <div class="step-num">5</div>
+                    <div class="step-content">
+                        <h4>Eject Tip</h4>
+                        <p>Click waste bin to dispose of the tip</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center - Workbench -->
+            <div class="workbench">
+                <div class="workbench-surface">
+
+                    <!-- Tip Box -->
+                    <div class="tip-box" id="tipBox">
+                        <!-- Tips generated by JS -->
+                    </div>
+
+                    <!-- Tubes -->
+                    <div class="tube-rack">
+                        <div class="tube source" id="sourceTube">
+                            <div class="tube-label">Source</div>
+                            <div class="tube-liquid"></div>
+                        </div>
+                        <div class="tube destination" id="destTube">
+                            <div class="tube-label">Destination</div>
+                            <div class="tube-liquid" id="destLiquid"></div>
+                        </div>
+                    </div>
+
+                    <!-- Waste Bin -->
+                    <div class="waste-bin" id="wasteBin">🗑️ WASTE</div>
+
+                    <!-- Pipette (visual only) -->
+                    <div
+                        style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
+                        <div style="font-size: 64px;">💧</div>
+                        <p style="font-size: var(--text-sm); color: var(--gray-600); margin-top: var(--space-2);">Click
+                            elements to interact</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Right Panel - Controls -->
+            <div class="control-panel">
+
+                <!-- Score Card -->
+                <div class="score-card">
+                    <div class="score-header">
+                        <div class="score-value" id="score">0</div>
+                        <div class="score-label">Points</div>
+                    </div>
+                    <div class="stats-list">
+                        <div class="stat-row">
+                            <span>Transfers:</span>
+                            <span id="transfers">0 / 5</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Accuracy:</span>
+                            <span id="accuracy">--%</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Tips Used:</span>
+                            <span id="tipsUsed">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Volume Control -->
+                <div class="volume-card">
+                    <h4 style="margin-bottom: var(--space-3);">🔧 Pipette Volume</h4>
+                    <div class="volume-display">
+                        <span id="volumeValue">100</span> <span>µL</span>
+                    </div>
+                    <input type="range" class="volume-slider" id="volumeSlider" min="10" max="200" value="100" step="5">
+
+                    <div class="target-volume">
+                        <span class="label">Target Volume:</span>
+                        <span class="value" id="targetVolume">75 µL</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="action-btn primary" id="attachTipBtn" disabled>📌 Attach Tip</button>
+                    <button class="action-btn primary" id="aspirateBtn" disabled>⬆️ Aspirate</button>
+                    <button class="action-btn primary" id="dispenseBtn" disabled>⬇️ Dispense</button>
+                    <button class="action-btn primary" id="ejectTipBtn" disabled>🗑️ Eject Tip</button>
+                    <button class="action-btn secondary" id="resetBtn">↺ Reset</button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Feedback Toast -->
+    <div class="feedback-toast" id="feedbackToast">Message</div>
+
+    <!-- Scripts -->
+    <script src="../js/navigation.js"></script>
+
+    <script>
+        // Simulation State
+        let state = {
+            step: 1,
+            currentVolume: 100,
+            targetVolume: 75,
+            hasTip: false,
+            hasLiquid: false,
+            score: 0,
+            transfers: 0,
+            totalTransfers: 5,
+            tipsUsed: 0,
+            accuracySum: 0
+        };
+
+        // DOM Elements
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumeValue = document.getElementById('volumeValue');
+        const targetVolumeEl = document.getElementById('targetVolume');
+        const tipBox = document.getElementById('tipBox');
+        const sourceTube = document.getElementById('sourceTube');
+        const destTube = document.getElementById('destTube');
+        const destLiquid = document.getElementById('destLiquid');
+        const wasteBin = document.getElementById('wasteBin');
+        const feedbackToast = document.getElementById('feedbackToast');
+
+        const attachTipBtn = document.getElementById('attachTipBtn');
+        const aspirateBtn = document.getElementById('aspirateBtn');
+        const dispenseBtn = document.getElementById('dispenseBtn');
+        const ejectTipBtn = document.getElementById('ejectTipBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // Generate target volumes
+        const targetVolumes = [75, 50, 125, 100, 150];
+
+        // Initialize tip box
+        function initTipBox() {
+            tipBox.innerHTML = '';
+            for (let i = 0; i < 32; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'tip-slot has-tip';
+                slot.addEventListener('click', attachTip);
+                tipBox.appendChild(slot);
+            }
+        }
+
+        // Update step indicators
+        function updateSteps() {
+            document.querySelectorAll('.instruction-step').forEach((step, i) => {
+                const stepNum = i + 1;
+                step.classList.remove('active', 'completed');
+                step.querySelector('.step-num').classList.remove('active');
+
+                if (stepNum < state.step) {
+                    step.classList.add('completed');
+                } else if (stepNum === state.step) {
+                    step.classList.add('active');
+                    step.querySelector('.step-num').classList.add('active');
+                }
+            });
+
+            // Update button states
+            attachTipBtn.disabled = state.step !== 2 || state.hasTip;
+            aspirateBtn.disabled = state.step !== 3 || !state.hasTip || state.hasLiquid;
+            dispenseBtn.disabled = state.step !== 4 || !state.hasLiquid;
+            ejectTipBtn.disabled = state.step !== 5 || !state.hasTip;
+        }
+
+        // Show feedback
+        function showFeedback(message, type = 'info') {
+            feedbackToast.textContent = message;
+            feedbackToast.className = `feedback-toast ${type} visible`;
+            setTimeout(() => {
+                feedbackToast.classList.remove('visible');
+            }, 2000);
+        }
+
+        // Volume slider
+        volumeSlider.addEventListener('input', (e) => {
+            state.currentVolume = parseInt(e.target.value);
+            volumeValue.textContent = state.currentVolume;
+
+            if (state.step === 1 && state.currentVolume === state.targetVolume) {
+                showFeedback('✓ Volume set correctly!', 'success');
+                state.step = 2;
+                state.score += 10;
+                updateUI();
+            }
+        });
+
+        // Attach tip
+        function attachTip() {
+            if (state.step === 2 && !state.hasTip) {
+                state.hasTip = true;
+                state.tipsUsed++;
+                state.step = 3;
+                showFeedback('✓ Tip attached!', 'success');
+                state.score += 10;
+                updateUI();
+            }
+        }
+
+        attachTipBtn.addEventListener('click', () => {
+            if (state.step === 2) attachTip();
+        });
+
+        // Aspirate
+        aspirateBtn.addEventListener('click', () => {
+            if (state.step === 3 && state.hasTip && !state.hasLiquid) {
+                state.hasLiquid = true;
+                state.step = 4;
+                sourceTube.classList.add('active');
+                setTimeout(() => sourceTube.classList.remove('active'), 500);
+                showFeedback(`✓ Aspirated ${state.currentVolume} µL`, 'success');
+                state.score += 10;
+                updateUI();
+            }
+        });
+
+        sourceTube.addEventListener('click', () => {
+            if (state.step === 3 && state.hasTip && !state.hasLiquid) {
+                aspirateBtn.click();
+            }
+        });
+
+        // Dispense
+        dispenseBtn.addEventListener('click', () => {
+            if (state.step === 4 && state.hasLiquid) {
+                state.hasLiquid = false;
+                state.step = 5;
+
+                // Calculate accuracy
+                const accuracy = 100 - Math.abs(state.currentVolume - state.targetVolume);
+                state.accuracySum += Math.max(0, accuracy);
+                state.transfers++;
+
+                // Update destination tube visual
+                const currentHeight = parseFloat(destLiquid.style.height) || 0;
+                destLiquid.style.height = `${Math.min(100, currentHeight + state.currentVolume / 10)}%`;
+
+                destTube.classList.add('active');
+                setTimeout(() => destTube.classList.remove('active'), 500);
+
+                if (state.currentVolume === state.targetVolume) {
+                    showFeedback('✓ Perfect dispense!', 'success');
+                    state.score += 20;
+                } else {
+                    const diff = Math.abs(state.currentVolume - state.targetVolume);
+                    showFeedback(`Dispensed ${state.currentVolume} µL (off by ${diff} µL)`, 'error');
+                    state.score += Math.max(0, 10 - diff);
+                }
+
+                updateUI();
+            }
+        });
+
+        destTube.addEventListener('click', () => {
+            if (state.step === 4 && state.hasLiquid) {
+                dispenseBtn.click();
+            }
+        });
+
+        // Eject tip
+        ejectTipBtn.addEventListener('click', () => {
+            if (state.step === 5 && state.hasTip) {
+                state.hasTip = false;
+                showFeedback('✓ Tip ejected!', 'success');
+                state.score += 5;
+
+                if (state.transfers < state.totalTransfers) {
+                    // Next round
+                    state.step = 1;
+                    state.targetVolume = targetVolumes[state.transfers];
+                    showFeedback(`Round ${state.transfers + 1}: Target ${state.targetVolume} µL`, 'info');
+                } else {
+                    // Game complete
+                    showFeedback(`🎉 Complete! Final score: ${state.score}`, 'success');
+                    state.step = 0;
+                }
+
+                updateUI();
+            }
+        });
+
+        wasteBin.addEventListener('click', () => {
+            if (state.step === 5 && state.hasTip) {
+                ejectTipBtn.click();
+            }
+        });
+
+        // Reset
+        resetBtn.addEventListener('click', () => {
+            state = {
+                step: 1,
+                currentVolume: 100,
+                targetVolume: 75,
+                hasTip: false,
+                hasLiquid: false,
+                score: 0,
+                transfers: 0,
+                totalTransfers: 5,
+                tipsUsed: 0,
+                accuracySum: 0
+            };
+            volumeSlider.value = 100;
+            volumeValue.textContent = '100';
+            destLiquid.style.height = '0%';
+            initTipBox();
+            updateUI();
+            showFeedback('Simulation reset!', 'info');
+        });
+
+        // Update UI
+        function updateUI() {
+            document.getElementById('score').textContent = state.score;
+            document.getElementById('transfers').textContent = `${state.transfers} / ${state.totalTransfers}`;
+            document.getElementById('tipsUsed').textContent = state.tipsUsed;
+
+            if (state.transfers > 0) {
+                const avgAccuracy = Math.round(state.accuracySum / state.transfers);
+                document.getElementById('accuracy').textContent = `${avgAccuracy}%`;
+            }
+
+            targetVolumeEl.textContent = `${state.targetVolume} µL`;
+            updateSteps();
+        }
+
+        // Initialize
+        initTipBox();
+        updateUI();
+        showFeedback('Set the pipette volume to 75 µL', 'info');
+    </script>
+</body>
+
+</html>

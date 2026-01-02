@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Analyze DNA sequences, find ORFs, translate to protein, and identify mutations.">
+    <title>Sequence Analysis | Lab Simulations | GeneStudy</title>
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
+
+    <link rel="stylesheet" href="../css/reset.css">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/typography.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/main.css">
+
+    <style>
+        /* Sequence Analysis Styles */
+
+        .analysis-container {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: var(--space-6);
+        }
+
+        /* Main Panel */
+        .main-panel {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-6);
+        }
+
+        .tool-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .tool-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-4);
+        }
+
+        .tool-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+        }
+
+        /* Sequence Input */
+        .sequence-input {
+            width: 100%;
+            height: 120px;
+            padding: var(--space-4);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            resize: vertical;
+            transition: border-color var(--transition-fast);
+        }
+
+        .sequence-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+        }
+
+        .sequence-input::placeholder {
+            color: var(--gray-400);
+        }
+
+        /* Sequence Display */
+        .sequence-display {
+            background: var(--gray-900);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            overflow-x: auto;
+        }
+
+        .sequence-line {
+            display: flex;
+            margin-bottom: var(--space-2);
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+        }
+
+        .line-number {
+            color: var(--gray-500);
+            min-width: 50px;
+            text-align: right;
+            padding-right: var(--space-3);
+            user-select: none;
+        }
+
+        .sequence-text {
+            color: white;
+            letter-spacing: 1px;
+            word-break: break-all;
+        }
+
+        .base-a {
+            color: #22C55E;
+        }
+
+        .base-t {
+            color: #EF4444;
+        }
+
+        .base-c {
+            color: #3B6EF6;
+        }
+
+        .base-g {
+            color: #F59E0B;
+        }
+
+        /* Codon highlighting */
+        .codon {
+            display: inline;
+            padding: 1px 2px;
+            border-radius: 2px;
+            margin: 0 1px;
+        }
+
+        .codon.start {
+            background: rgba(34, 197, 94, 0.3);
+        }
+
+        .codon.stop {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: var(--space-3);
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: var(--space-2) var(--space-4);
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: var(--font-medium);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .action-btn.primary {
+            background: var(--primary-500);
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background: var(--primary-600);
+        }
+
+        .action-btn.secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .action-btn.secondary:hover {
+            background: var(--gray-200);
+        }
+
+        /* Results Panel */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .result-box {
+            background: var(--gray-50);
+            padding: var(--space-4);
+            border-radius: var(--radius-lg);
+            border-left: 4px solid var(--primary-500);
+        }
+
+        .result-label {
+            font-size: var(--text-xs);
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: var(--space-1);
+        }
+
+        .result-value {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            color: var(--gray-900);
+        }
+
+        .result-value.mono {
+            font-family: var(--font-mono);
+            font-size: var(--text-base);
+        }
+
+        /* Protein Display */
+        .protein-display {
+            background: linear-gradient(135deg, var(--accent-50), var(--primary-50));
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+        }
+
+        .protein-sequence {
+            font-family: var(--font-mono);
+            font-size: var(--text-lg);
+            letter-spacing: 2px;
+            word-break: break-all;
+            color: var(--gray-800);
+        }
+
+        .amino-acid {
+            display: inline-block;
+            padding: 2px 4px;
+            margin: 1px;
+            background: white;
+            border-radius: 3px;
+            font-size: var(--text-sm);
+        }
+
+        .amino-acid.hydrophobic {
+            background: #FEF3C7;
+        }
+
+        .amino-acid.hydrophilic {
+            background: #DBEAFE;
+        }
+
+        .amino-acid.charged-pos {
+            background: #DCFCE7;
+        }
+
+        .amino-acid.charged-neg {
+            background: #FEE2E2;
+        }
+
+        .amino-acid.stop {
+            background: #EF4444;
+            color: white;
+        }
+
+        /* ORF Finder */
+        .orf-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .orf-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-3);
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--accent-500);
+        }
+
+        .orf-info h5 {
+            margin-bottom: var(--space-1);
+        }
+
+        .orf-info p {
+            font-size: var(--text-sm);
+            color: var(--gray-500);
+        }
+
+        .orf-length {
+            font-weight: var(--font-bold);
+            color: var(--accent-600);
+        }
+
+        /* Right Panel */
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+
+        .info-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-5);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .codon-table {
+            font-size: var(--text-xs);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .codon-row {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-1) 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .codon-code {
+            font-family: var(--font-mono);
+            font-weight: var(--font-bold);
+        }
+
+        .codon-name {
+            color: var(--gray-500);
+        }
+
+        /* GC Content Meter */
+        .gc-meter {
+            margin-top: var(--space-4);
+        }
+
+        .gc-bar {
+            height: 20px;
+            background: var(--gray-200);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .gc-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-500), var(--accent-500));
+            transition: width 0.5s ease;
+        }
+
+        .gc-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: var(--text-xs);
+            color: var(--gray-500);
+            margin-top: var(--space-2);
+        }
+
+        /* Sample Sequences */
+        .sample-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .sample-btn {
+            padding: var(--space-2) var(--space-3);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            background: white;
+            font-size: var(--text-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: left;
+        }
+
+        .sample-btn:hover {
+            border-color: var(--primary-300);
+            background: var(--primary-50);
+        }
+
+        @media (max-width: 900px) {
+            .analysis-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="../index.html" class="logo">
+                <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="url(#logo-gradient)" stroke-width="2" fill="none" />
+                    <path d="M12 10 Q20 20, 12 30 M28 10 Q20 20, 28 30" stroke="url(#logo-gradient)" stroke-width="2"
+                        fill="none" />
+                    <circle cx="12" cy="14" r="3" fill="#3B6EF6" />
+                    <circle cx="28" cy="14" r="3" fill="#14B8A6" />
+                    <circle cx="12" cy="26" r="3" fill="#14B8A6" />
+                    <circle cx="28" cy="26" r="3" fill="#3B6EF6" />
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#3B6EF6" />
+                            <stop offset="100%" stop-color="#14B8A6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>GeneStudy</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../modules/module-1/dna-extraction.html" class="nav-link">Module 1</a>
+                <a href="../modules/module-2/gel-electrophoresis.html" class="nav-link">Module 2</a>
+                <a href="../modules/module-3/gene-therapy.html" class="nav-link">Module 3</a>
+                <a href="index.html" class="nav-link active">Lab Sims</a>
+            </nav>
+
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <div class="page-header" style="padding: var(--space-4) 0;">
+        <div class="container">
+            <nav class="breadcrumbs">
+                <a href="../index.html">Home</a>
+                <span class="breadcrumb-separator">/</span>
+                <a href="index.html">Lab Sims</a>
+                <span class="breadcrumb-separator">/</span>
+                <span class="breadcrumb-current">Sequence Analysis</span>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container" style="padding-bottom: var(--space-8);">
+        <div class="analysis-container">
+
+            <!-- Main Panel -->
+            <div class="main-panel">
+
+                <!-- Input -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <h3 class="tool-title">🧬 DNA Sequence Input</h3>
+                    </div>
+                    <textarea class="sequence-input" id="sequenceInput" placeholder="Enter or paste your DNA sequence here (5' → 3')...
+Example: ATGCGATCGATCGATCG"></textarea>
+                    <div class="action-buttons" style="margin-top: var(--space-4);">
+                        <button class="action-btn primary" id="analyzeBtn">🔍 Analyze</button>
+                        <button class="action-btn secondary" id="complementBtn">↔️ Complement</button>
+                        <button class="action-btn secondary" id="reverseBtn">⟲ Reverse</button>
+                        <button class="action-btn secondary" id="clearBtn">✕ Clear</button>
+                    </div>
+                </div>
+
+                <!-- Formatted Display -->
+                <div class="tool-card" id="displayCard" style="display: none;">
+                    <div class="tool-header">
+                        <h3 class="tool-title">📋 Formatted Sequence</h3>
+                        <span id="seqLength">0 bp</span>
+                    </div>
+                    <div class="sequence-display" id="sequenceDisplay">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="tool-card" id="statsCard" style="display: none;">
+                    <div class="tool-header">
+                        <h3 class="tool-title">📊 Sequence Statistics</h3>
+                    </div>
+                    <div class="results-grid">
+                        <div class="result-box">
+                            <div class="result-label">Length</div>
+                            <div class="result-value" id="statLength">0 bp</div>
+                        </div>
+                        <div class="result-box">
+                            <div class="result-label">GC Content</div>
+                            <div class="result-value" id="statGC">0%</div>
+                        </div>
+                        <div class="result-box">
+                            <div class="result-label">A Count</div>
+                            <div class="result-value" id="statA">0</div>
+                        </div>
+                        <div class="result-box">
+                            <div class="result-label">T Count</div>
+                            <div class="result-value" id="statT">0</div>
+                        </div>
+                        <div class="result-box">
+                            <div class="result-label">G Count</div>
+                            <div class="result-value" id="statG">0</div>
+                        </div>
+                        <div class="result-box">
+                            <div class="result-label">C Count</div>
+                            <div class="result-value" id="statC">0</div>
+                        </div>
+                    </div>
+
+                    <div class="gc-meter">
+                        <div class="gc-bar">
+                            <div class="gc-fill" id="gcFill" style="width: 0%"></div>
+                        </div>
+                        <div class="gc-label">
+                            <span>AT-rich</span>
+                            <span>GC-rich</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Translation -->
+                <div class="tool-card" id="translationCard" style="display: none;">
+                    <div class="tool-header">
+                        <h3 class="tool-title">🔤 Protein Translation</h3>
+                    </div>
+                    <div class="protein-display">
+                        <div class="protein-sequence" id="proteinSequence">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ORFs -->
+                <div class="tool-card" id="orfCard" style="display: none;">
+                    <div class="tool-header">
+                        <h3 class="tool-title">🔍 Open Reading Frames</h3>
+                    </div>
+                    <div class="orf-list" id="orfList">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Side Panel -->
+            <div class="side-panel">
+
+                <!-- Sample Sequences -->
+                <div class="info-card">
+                    <h4 style="margin-bottom: var(--space-3);">📝 Sample Sequences</h4>
+                    <div class="sample-buttons">
+                        <button class="sample-btn" data-seq="ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG">
+                            <strong>Short ORF</strong><br>
+                            <small>39 bp with start/stop</small>
+                        </button>
+                        <button class="sample-btn" data-seq="ATGAAACCCGGGTTTATGCGATCGATCGATCGTAATAG">
+                            <strong>Multiple Starts</strong><br>
+                            <small>39 bp, 2 ATG codons</small>
+                        </button>
+                        <button class="sample-btn" data-seq="GCGCGCATATATATGCGCGC">
+                            <strong>GC-rich</strong><br>
+                            <small>20 bp, high GC content</small>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Reference -->
+                <div class="info-card">
+                    <h4 style="margin-bottom: var(--space-3);">📖 Quick Reference</h4>
+                    <div class="codon-table">
+                        <div class="codon-row" style="font-weight: bold; border-bottom: 2px solid var(--gray-200);">
+                            <span>Codon</span>
+                            <span>Amino Acid</span>
+                        </div>
+                        <div class="codon-row">
+                            <span class="codon-code" style="color: var(--success);">ATG</span>
+                            <span class="codon-name">Met (Start)</span>
+                        </div>
+                        <div class="codon-row">
+                            <span class="codon-code" style="color: var(--error);">TAA</span>
+                            <span class="codon-name">Stop (Ochre)</span>
+                        </div>
+                        <div class="codon-row">
+                            <span class="codon-code" style="color: var(--error);">TAG</span>
+                            <span class="codon-name">Stop (Amber)</span>
+                        </div>
+                        <div class="codon-row">
+                            <span class="codon-code" style="color: var(--error);">TGA</span>
+                            <span class="codon-name">Stop (Opal)</span>
+                        </div>
+                        <div class="codon-row">
+                            <span class="codon-code">GGG</span>
+                            <span class="codon-name">Gly</span>
+                        </div>
+                        <div class="codon-row">
+                            <span class="codon-code">TTT</span>
+                            <span class="codon-name">Phe</span>
+                        </div>
+                        <div class="codon-row">
+                            <span class="codon-code">AAA</span>
+                            <span class="codon-name">Lys</span>
+                        </div>
+                        <div class="codon-row">
+                            <span class="codon-code">CCC</span>
+                            <span class="codon-name">Pro</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Legend -->
+                <div class="info-card">
+                    <h4 style="margin-bottom: var(--space-3);">🎨 Amino Acid Colors</h4>
+                    <div style="font-size: var(--text-sm);">
+                        <p style="margin-bottom: var(--space-2);">
+                            <span class="amino-acid hydrophobic">Hydrophobic</span>
+                        </p>
+                        <p style="margin-bottom: var(--space-2);">
+                            <span class="amino-acid hydrophilic">Polar</span>
+                        </p>
+                        <p style="margin-bottom: var(--space-2);">
+                            <span class="amino-acid charged-pos">+ Charged</span>
+                        </p>
+                        <p style="margin-bottom: var(--space-2);">
+                            <span class="amino-acid charged-neg">− Charged</span>
+                        </p>
+                        <p>
+                            <span class="amino-acid stop">Stop</span>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="../js/navigation.js"></script>
+
+    <script>
+        // Codon table
+        const codonTable = {
+            'TTT': 'F', 'TTC': 'F', 'TTA': 'L', 'TTG': 'L',
+            'TCT': 'S', 'TCC': 'S', 'TCA': 'S', 'TCG': 'S',
+            'TAT': 'Y', 'TAC': 'Y', 'TAA': '*', 'TAG': '*',
+            'TGT': 'C', 'TGC': 'C', 'TGA': '*', 'TGG': 'W',
+            'CTT': 'L', 'CTC': 'L', 'CTA': 'L', 'CTG': 'L',
+            'CCT': 'P', 'CCC': 'P', 'CCA': 'P', 'CCG': 'P',
+            'CAT': 'H', 'CAC': 'H', 'CAA': 'Q', 'CAG': 'Q',
+            'CGT': 'R', 'CGC': 'R', 'CGA': 'R', 'CGG': 'R',
+            'ATT': 'I', 'ATC': 'I', 'ATA': 'I', 'ATG': 'M',
+            'ACT': 'T', 'ACC': 'T', 'ACA': 'T', 'ACG': 'T',
+            'AAT': 'N', 'AAC': 'N', 'AAA': 'K', 'AAG': 'K',
+            'AGT': 'S', 'AGC': 'S', 'AGA': 'R', 'AGG': 'R',
+            'GTT': 'V', 'GTC': 'V', 'GTA': 'V', 'GTG': 'V',
+            'GCT': 'A', 'GCC': 'A', 'GCA': 'A', 'GCG': 'A',
+            'GAT': 'D', 'GAC': 'D', 'GAA': 'E', 'GAG': 'E',
+            'GGT': 'G', 'GGC': 'G', 'GGA': 'G', 'GGG': 'G'
+        };
+
+        const aminoAcidNames = {
+            'A': 'Ala', 'R': 'Arg', 'N': 'Asn', 'D': 'Asp',
+            'C': 'Cys', 'E': 'Glu', 'Q': 'Gln', 'G': 'Gly',
+            'H': 'His', 'I': 'Ile', 'L': 'Leu', 'K': 'Lys',
+            'M': 'Met', 'F': 'Phe', 'P': 'Pro', 'S': 'Ser',
+            'T': 'Thr', 'W': 'Trp', 'Y': 'Tyr', 'V': 'Val',
+            '*': 'Stop'
+        };
+
+        const aminoAcidClasses = {
+            'A': 'hydrophobic', 'V': 'hydrophobic', 'L': 'hydrophobic', 'I': 'hydrophobic',
+            'M': 'hydrophobic', 'F': 'hydrophobic', 'W': 'hydrophobic', 'P': 'hydrophobic',
+            'G': 'hydrophobic',
+            'S': 'hydrophilic', 'T': 'hydrophilic', 'C': 'hydrophilic', 'Y': 'hydrophilic',
+            'N': 'hydrophilic', 'Q': 'hydrophilic',
+            'K': 'charged-pos', 'R': 'charged-pos', 'H': 'charged-pos',
+            'D': 'charged-neg', 'E': 'charged-neg',
+            '*': 'stop'
+        };
+
+        // DOM Elements
+        const sequenceInput = document.getElementById('sequenceInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const complementBtn = document.getElementById('complementBtn');
+        const reverseBtn = document.getElementById('reverseBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        // Clean sequence
+        function cleanSequence(seq) {
+            return seq.toUpperCase().replace(/[^ATCG]/g, '');
+        }
+
+        // Get complement
+        function getComplement(seq) {
+            const comp = { 'A': 'T', 'T': 'A', 'C': 'G', 'G': 'C' };
+            return seq.split('').map(b => comp[b] || b).join('');
+        }
+
+        // Format sequence display
+        function formatSequence(seq) {
+            const display = document.getElementById('sequenceDisplay');
+            const lineLength = 60;
+            let html = '';
+
+            for (let i = 0; i < seq.length; i += lineLength) {
+                const line = seq.slice(i, i + lineLength);
+                const coloredLine = line.split('').map(base => {
+                    return `<span class="base-${base.toLowerCase()}">${base}</span>`;
+                }).join('');
+
+                html += `<div class="sequence-line">
+          <span class="line-number">${i + 1}</span>
+          <span class="sequence-text">${coloredLine}</span>
+        </div>`;
+            }
+
+            display.innerHTML = html;
+        }
+
+        // Calculate statistics
+        function calculateStats(seq) {
+            const counts = { A: 0, T: 0, G: 0, C: 0 };
+            seq.split('').forEach(base => {
+                if (counts.hasOwnProperty(base)) counts[base]++;
+            });
+
+            const gc = ((counts.G + counts.C) / seq.length * 100).toFixed(1);
+
+            document.getElementById('statLength').textContent = `${seq.length} bp`;
+            document.getElementById('statGC').textContent = `${gc}%`;
+            document.getElementById('statA').textContent = counts.A;
+            document.getElementById('statT').textContent = counts.T;
+            document.getElementById('statG').textContent = counts.G;
+            document.getElementById('statC').textContent = counts.C;
+            document.getElementById('gcFill').style.width = `${gc}%`;
+            document.getElementById('seqLength').textContent = `${seq.length} bp`;
+        }
+
+        // Translate to protein
+        function translateSequence(seq) {
+            const proteinDisplay = document.getElementById('proteinSequence');
+            let html = '';
+
+            for (let i = 0; i < seq.length - 2; i += 3) {
+                const codon = seq.slice(i, i + 3);
+                const aa = codonTable[codon] || '?';
+                const aaClass = aminoAcidClasses[aa] || '';
+                const aaName = aminoAcidNames[aa] || '?';
+
+                html += `<span class="amino-acid ${aaClass}" title="${codon} → ${aaName}">${aa}</span>`;
+            }
+
+            proteinDisplay.innerHTML = html;
+        }
+
+        // Find ORFs
+        function findORFs(seq) {
+            const orfList = document.getElementById('orfList');
+            const orfs = [];
+
+            // Find all ATG positions
+            for (let frame = 0; frame < 3; frame++) {
+                let inORF = false;
+                let orfStart = 0;
+
+                for (let i = frame; i < seq.length - 2; i += 3) {
+                    const codon = seq.slice(i, i + 3);
+
+                    if (codon === 'ATG' && !inORF) {
+                        inORF = true;
+                        orfStart = i;
+                    } else if ((codon === 'TAA' || codon === 'TAG' || codon === 'TGA') && inORF) {
+                        orfs.push({
+                            start: orfStart + 1,
+                            end: i + 3,
+                            length: i + 3 - orfStart,
+                            frame: frame + 1
+                        });
+                        inORF = false;
+                    }
+                }
+            }
+
+            if (orfs.length === 0) {
+                orfList.innerHTML = '<p style="color: var(--gray-500); text-align: center; padding: var(--space-4);">No complete ORFs found (ATG...Stop)</p>';
+            } else {
+                orfList.innerHTML = orfs.map((orf, i) => `
+          <div class="orf-item">
+            <div class="orf-info">
+              <h5>ORF ${i + 1}</h5>
+              <p>Frame +${orf.frame} | Position ${orf.start}-${orf.end}</p>
+            </div>
+            <div class="orf-length">${orf.length} bp</div>
+          </div>
+        `).join('');
+            }
+        }
+
+        // Analyze button
+        analyzeBtn.addEventListener('click', () => {
+            const seq = cleanSequence(sequenceInput.value);
+
+            if (seq.length < 3) {
+                alert('Please enter at least 3 nucleotides');
+                return;
+            }
+
+            // Show all cards
+            document.getElementById('displayCard').style.display = 'block';
+            document.getElementById('statsCard').style.display = 'block';
+            document.getElementById('translationCard').style.display = 'block';
+            document.getElementById('orfCard').style.display = 'block';
+
+            // Run analysis
+            formatSequence(seq);
+            calculateStats(seq);
+            translateSequence(seq);
+            findORFs(seq);
+        });
+
+        // Complement button
+        complementBtn.addEventListener('click', () => {
+            const seq = cleanSequence(sequenceInput.value);
+            sequenceInput.value = getComplement(seq);
+        });
+
+        // Reverse button
+        reverseBtn.addEventListener('click', () => {
+            const seq = cleanSequence(sequenceInput.value);
+            sequenceInput.value = seq.split('').reverse().join('');
+        });
+
+        // Clear button
+        clearBtn.addEventListener('click', () => {
+            sequenceInput.value = '';
+            document.getElementById('displayCard').style.display = 'none';
+            document.getElementById('statsCard').style.display = 'none';
+            document.getElementById('translationCard').style.display = 'none';
+            document.getElementById('orfCard').style.display = 'none';
+        });
+
+        // Sample sequences
+        document.querySelectorAll('.sample-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sequenceInput.value = btn.dataset.seq;
+                analyzeBtn.click();
+            });
+        });
+    </script>
+</body>
+
+</html>

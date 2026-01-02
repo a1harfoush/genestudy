@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Set up a PCR reaction correctly - calculate volumes, add components, and avoid contamination.">
+    <title>PCR Setup Challenge | Lab Simulations | GeneStudy</title>
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
+
+    <link rel="stylesheet" href="../css/reset.css">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/typography.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/main.css">
+
+    <style>
+        /* PCR Setup Styles */
+
+        .pcr-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: var(--space-6);
+        }
+
+        /* Main Panel */
+        .main-panel {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-6);
+        }
+
+        .setup-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-4);
+        }
+
+        .card-title {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        /* Scenario Box */
+        .scenario-box {
+            background: linear-gradient(135deg, var(--primary-50), var(--accent-50));
+            border-radius: var(--radius-lg);
+            padding: var(--space-5);
+            border-left: 4px solid var(--primary-500);
+        }
+
+        .scenario-title {
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-2);
+        }
+
+        .scenario-text {
+            color: var(--gray-700);
+        }
+
+        /* Reagent Table */
+        .reagent-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .reagent-table th,
+        .reagent-table td {
+            padding: var(--space-3);
+            text-align: left;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .reagent-table th {
+            background: var(--gray-50);
+            font-weight: var(--font-semibold);
+            font-size: var(--text-sm);
+        }
+
+        .reagent-name {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .reagent-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .reagent-icon.water {
+            background: #DBEAFE;
+        }
+
+        .reagent-icon.buffer {
+            background: #FEF3C7;
+        }
+
+        .reagent-icon.dntp {
+            background: #DCFCE7;
+        }
+
+        .reagent-icon.primer {
+            background: #FCE7F3;
+        }
+
+        .reagent-icon.template {
+            background: #E0E7FF;
+        }
+
+        .reagent-icon.enzyme {
+            background: #FEE2E2;
+        }
+
+        .volume-input {
+            width: 80px;
+            padding: var(--space-2);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            font-family: var(--font-mono);
+            text-align: center;
+            transition: border-color var(--transition-fast);
+        }
+
+        .volume-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+        }
+
+        .volume-input.correct {
+            border-color: var(--success);
+            background: var(--success-light);
+        }
+
+        .volume-input.incorrect {
+            border-color: var(--error);
+            background: #FEE2E2;
+        }
+
+        .stock-conc {
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            color: var(--gray-500);
+        }
+
+        .final-conc {
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            font-weight: var(--font-bold);
+            color: var(--primary-600);
+        }
+
+        /* Total Volume */
+        .total-row {
+            background: var(--gray-900);
+            color: white;
+        }
+
+        .total-row td {
+            font-weight: var(--font-bold);
+            border-bottom: none;
+        }
+
+        .total-value {
+            font-family: var(--font-mono);
+            font-size: var(--text-xl);
+        }
+
+        .total-value.correct {
+            color: var(--success);
+        }
+
+        .total-value.incorrect {
+            color: var(--error);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: var(--space-3);
+            margin-top: var(--space-4);
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: var(--space-3);
+            border: none;
+            border-radius: var(--radius-lg);
+            font-weight: var(--font-semibold);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .action-btn.primary {
+            background: var(--primary-500);
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background: var(--primary-600);
+        }
+
+        .action-btn.secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        /* Side Panel */
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+
+        .info-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-5);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Score Display */
+        .score-display {
+            text-align: center;
+            padding: var(--space-4) 0;
+        }
+
+        .score-number {
+            font-size: var(--text-4xl);
+            font-weight: var(--font-bold);
+            color: var(--primary-500);
+        }
+
+        .score-label {
+            font-size: var(--text-sm);
+            color: var(--gray-500);
+        }
+
+        /* Progress */
+        .progress-bar {
+            height: 8px;
+            background: var(--gray-200);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: var(--space-3);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-500), var(--accent-500));
+            transition: width 0.3s ease;
+        }
+
+        /* Formula Card */
+        .formula-card {
+            background: var(--gray-900);
+            color: white;
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            text-align: center;
+        }
+
+        .formula {
+            font-family: var(--font-mono);
+            font-size: var(--text-lg);
+            margin: var(--space-3) 0;
+        }
+
+        .formula-explain {
+            font-size: var(--text-xs);
+            color: var(--gray-400);
+        }
+
+        /* Tips List */
+        .tips-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .tips-list li {
+            padding: var(--space-2) 0;
+            border-bottom: 1px solid var(--gray-100);
+            font-size: var(--text-sm);
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-2);
+        }
+
+        .tips-list li:last-child {
+            border-bottom: none;
+        }
+
+        /* Feedback Toast */
+        .feedback-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: var(--space-4) var(--space-6);
+            border-radius: var(--radius-lg);
+            font-weight: var(--font-semibold);
+            box-shadow: var(--shadow-xl);
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .feedback-toast.visible {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .feedback-toast.success {
+            background: var(--success);
+            color: white;
+        }
+
+        .feedback-toast.error {
+            background: var(--error);
+            color: white;
+        }
+
+        .feedback-toast.info {
+            background: var(--primary-500);
+            color: white;
+        }
+
+        @media (max-width: 900px) {
+            .pcr-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="../index.html" class="logo">
+                <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="url(#logo-gradient)" stroke-width="2" fill="none" />
+                    <path d="M12 10 Q20 20, 12 30 M28 10 Q20 20, 28 30" stroke="url(#logo-gradient)" stroke-width="2"
+                        fill="none" />
+                    <circle cx="12" cy="14" r="3" fill="#3B6EF6" />
+                    <circle cx="28" cy="14" r="3" fill="#14B8A6" />
+                    <circle cx="12" cy="26" r="3" fill="#14B8A6" />
+                    <circle cx="28" cy="26" r="3" fill="#3B6EF6" />
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#3B6EF6" />
+                            <stop offset="100%" stop-color="#14B8A6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>GeneStudy</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../modules/module-1/dna-extraction.html" class="nav-link">Module 1</a>
+                <a href="../modules/module-2/gel-electrophoresis.html" class="nav-link">Module 2</a>
+                <a href="../modules/module-3/gene-therapy.html" class="nav-link">Module 3</a>
+                <a href="index.html" class="nav-link active">Lab Sims</a>
+            </nav>
+
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <div class="page-header" style="padding: var(--space-4) 0;">
+        <div class="container">
+            <nav class="breadcrumbs">
+                <a href="../index.html">Home</a>
+                <span class="breadcrumb-separator">/</span>
+                <a href="index.html">Lab Sims</a>
+                <span class="breadcrumb-separator">/</span>
+                <span class="breadcrumb-current">PCR Setup Challenge</span>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container" style="padding-bottom: var(--space-8);">
+        <div class="pcr-layout">
+
+            <!-- Main Panel -->
+            <div class="main-panel">
+
+                <!-- Scenario -->
+                <div class="setup-card">
+                    <div class="scenario-box">
+                        <div class="scenario-title">🎯 Your Challenge</div>
+                        <p class="scenario-text">
+                            Set up a <strong>25 µL PCR reaction</strong> to amplify a gene of interest.
+                            Calculate the correct volume of each reagent to achieve the target final concentrations.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Reagent Calculator -->
+                <div class="setup-card">
+                    <div class="card-header">
+                        <h3 class="card-title">🧪 PCR Master Mix Calculator</h3>
+                        <span style="color: var(--gray-500);">Total Volume: 25 µL</span>
+                    </div>
+
+                    <table class="reagent-table">
+                        <thead>
+                            <tr>
+                                <th>Reagent</th>
+                                <th>Stock Conc.</th>
+                                <th>Final Conc.</th>
+                                <th>Volume (µL)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="reagent-name">
+                                        <span class="reagent-icon water">💧</span>
+                                        Nuclease-free Water
+                                    </div>
+                                </td>
+                                <td class="stock-conc">—</td>
+                                <td class="final-conc">—</td>
+                                <td><input type="number" class="volume-input" id="vol_water" placeholder="?" step="0.5"
+                                        min="0"></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="reagent-name">
+                                        <span class="reagent-icon buffer">⚗️</span>
+                                        10X PCR Buffer
+                                    </div>
+                                </td>
+                                <td class="stock-conc">10X</td>
+                                <td class="final-conc">1X</td>
+                                <td><input type="number" class="volume-input" id="vol_buffer" placeholder="?" step="0.5"
+                                        min="0"></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="reagent-name">
+                                        <span class="reagent-icon dntp">🧱</span>
+                                        dNTPs
+                                    </div>
+                                </td>
+                                <td class="stock-conc">10 mM</td>
+                                <td class="final-conc">0.2 mM</td>
+                                <td><input type="number" class="volume-input" id="vol_dntp" placeholder="?" step="0.1"
+                                        min="0"></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="reagent-name">
+                                        <span class="reagent-icon primer">🔀</span>
+                                        Forward Primer
+                                    </div>
+                                </td>
+                                <td class="stock-conc">10 µM</td>
+                                <td class="final-conc">0.4 µM</td>
+                                <td><input type="number" class="volume-input" id="vol_fwd" placeholder="?" step="0.1"
+                                        min="0"></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="reagent-name">
+                                        <span class="reagent-icon primer">🔀</span>
+                                        Reverse Primer
+                                    </div>
+                                </td>
+                                <td class="stock-conc">10 µM</td>
+                                <td class="final-conc">0.4 µM</td>
+                                <td><input type="number" class="volume-input" id="vol_rev" placeholder="?" step="0.1"
+                                        min="0"></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="reagent-name">
+                                        <span class="reagent-icon template">🧬</span>
+                                        Template DNA
+                                    </div>
+                                </td>
+                                <td class="stock-conc">50 ng/µL</td>
+                                <td class="final-conc">~50-100 ng</td>
+                                <td><input type="number" class="volume-input" id="vol_template" placeholder="?"
+                                        step="0.5" min="0"></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="reagent-name">
+                                        <span class="reagent-icon enzyme">🔥</span>
+                                        Taq Polymerase
+                                    </div>
+                                </td>
+                                <td class="stock-conc">5 U/µL</td>
+                                <td class="final-conc">1.25 U</td>
+                                <td><input type="number" class="volume-input" id="vol_taq" placeholder="?" step="0.05"
+                                        min="0"></td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="total-row">
+                                <td colspan="3">Total Volume</td>
+                                <td><span class="total-value" id="totalVolume">0</span> µL</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div class="action-buttons">
+                        <button class="action-btn primary" id="checkBtn">✓ Check Answers</button>
+                        <button class="action-btn secondary" id="hintBtn">💡 Show Hint</button>
+                        <button class="action-btn secondary" id="resetBtn">↺ Reset</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Side Panel -->
+            <div class="side-panel">
+
+                <!-- Score -->
+                <div class="info-card">
+                    <div class="score-display">
+                        <div class="score-number" id="score">0</div>
+                        <div class="score-label">Points</div>
+                    </div>
+                    <div>
+                        <div style="display: flex; justify-content: space-between; font-size: var(--text-sm);">
+                            <span>Correct:</span>
+                            <span id="correctCount">0 / 7</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formula -->
+                <div class="info-card">
+                    <h4 style="margin-bottom: var(--space-2);">📐 Dilution Formula</h4>
+                    <div class="formula-card">
+                        <div class="formula">C₁V₁ = C₂V₂</div>
+                        <div class="formula-explain">
+                            C₁ = Stock concentration<br>
+                            V₁ = Volume to add (solve for this)<br>
+                            C₂ = Final concentration<br>
+                            V₂ = Total reaction volume (25 µL)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips -->
+                <div class="info-card">
+                    <h4 style="margin-bottom: var(--space-3);">💡 Tips</h4>
+                    <ul class="tips-list">
+                        <li>✓ Add Taq polymerase last (on ice)</li>
+                        <li>✓ Water makes up the remaining volume</li>
+                        <li>✓ Use C₁V₁ = C₂V₂ for dilutions</li>
+                        <li>✓ 1-2 µL template is usually enough</li>
+                        <li>✓ 0.25 µL Taq per 25 µL reaction</li>
+                    </ul>
+                </div>
+
+                <!-- Back Link -->
+                <a href="index.html" class="action-btn secondary"
+                    style="text-align: center; text-decoration: none; display: block;">
+                    ← Back to Lab Sims
+                </a>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Feedback Toast -->
+    <div class="feedback-toast" id="feedbackToast">Message</div>
+
+    <!-- Scripts -->
+    <script src="../js/navigation.js"></script>
+
+    <script>
+        // Correct answers
+        const answers = {
+            vol_buffer: 2.5,      // 25 * (1/10) = 2.5
+            vol_dntp: 0.5,        // 25 * (0.2/10) = 0.5
+            vol_fwd: 1,           // 25 * (0.4/10) = 1
+            vol_rev: 1,           // 25 * (0.4/10) = 1
+            vol_template: 1,      // 1-2 µL typical
+            vol_taq: 0.25,        // 1.25 U / 5 U/µL = 0.25
+            // Water = 25 - (2.5 + 0.5 + 1 + 1 + 1 + 0.25) = 18.75
+            vol_water: 18.75
+        };
+
+        const tolerances = {
+            vol_buffer: 0,
+            vol_dntp: 0.1,
+            vol_fwd: 0.1,
+            vol_rev: 0.1,
+            vol_template: 1,      // 1-2 µL is acceptable
+            vol_taq: 0.05,
+            vol_water: 0.5
+        };
+
+        let score = 0;
+        let correctCount = 0;
+
+        // DOM Elements
+        const feedbackToast = document.getElementById('feedbackToast');
+        const totalVolumeEl = document.getElementById('totalVolume');
+        const checkBtn = document.getElementById('checkBtn');
+        const hintBtn = document.getElementById('hintBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // Calculate total
+        function calculateTotal() {
+            let total = 0;
+            Object.keys(answers).forEach(id => {
+                const input = document.getElementById(id);
+                const val = parseFloat(input.value) || 0;
+                total += val;
+            });
+            totalVolumeEl.textContent = total.toFixed(2);
+
+            if (Math.abs(total - 25) < 0.5) {
+                totalVolumeEl.classList.add('correct');
+                totalVolumeEl.classList.remove('incorrect');
+            } else if (total > 0) {
+                totalVolumeEl.classList.add('incorrect');
+                totalVolumeEl.classList.remove('correct');
+            } else {
+                totalVolumeEl.classList.remove('correct', 'incorrect');
+            }
+        }
+
+        // Add input listeners
+        Object.keys(answers).forEach(id => {
+            document.getElementById(id).addEventListener('input', calculateTotal);
+        });
+
+        // Show feedback
+        function showFeedback(message, type = 'info') {
+            feedbackToast.textContent = message;
+            feedbackToast.className = `feedback-toast ${type} visible`;
+            setTimeout(() => {
+                feedbackToast.classList.remove('visible');
+            }, 3000);
+        }
+
+        // Check answers
+        checkBtn.addEventListener('click', () => {
+            correctCount = 0;
+            score = 0;
+
+            Object.keys(answers).forEach(id => {
+                const input = document.getElementById(id);
+                const val = parseFloat(input.value) || 0;
+                const correct = answers[id];
+                const tolerance = tolerances[id];
+
+                if (Math.abs(val - correct) <= tolerance) {
+                    input.classList.add('correct');
+                    input.classList.remove('incorrect');
+                    correctCount++;
+                    score += 10;
+                } else if (val > 0) {
+                    input.classList.add('incorrect');
+                    input.classList.remove('correct');
+                }
+            });
+
+            // Bonus for perfect total
+            const total = parseFloat(totalVolumeEl.textContent);
+            if (Math.abs(total - 25) < 0.1) {
+                score += 30;
+            }
+
+            // Update display
+            document.getElementById('score').textContent = score;
+            document.getElementById('correctCount').textContent = `${correctCount} / 7`;
+            document.getElementById('progressFill').style.width = `${(correctCount / 7) * 100}%`;
+
+            if (correctCount === 7) {
+                showFeedback('🎉 Perfect! All volumes correct!', 'success');
+            } else if (correctCount >= 5) {
+                showFeedback(`Good job! ${correctCount}/7 correct. Check the highlighted fields.`, 'info');
+            } else {
+                showFeedback(`${correctCount}/7 correct. Use C₁V₁ = C₂V₂ formula.`, 'error');
+            }
+        });
+
+        // Show hint
+        let hintIndex = 0;
+        const hints = [
+            "Buffer: 10X stock → 1X final. V = 25 × (1/10) = ?",
+            "dNTPs: 10 mM → 0.2 mM. V = 25 × (0.2/10) = ?",
+            "Primers: 10 µM → 0.4 µM. V = 25 × (0.4/10) = ?",
+            "Taq: Need 1.25 U. Stock is 5 U/µL. V = 1.25/5 = ?",
+            "Water fills the remaining volume to reach 25 µL total"
+        ];
+
+        hintBtn.addEventListener('click', () => {
+            showFeedback(hints[hintIndex], 'info');
+            hintIndex = (hintIndex + 1) % hints.length;
+        });
+
+        // Reset
+        resetBtn.addEventListener('click', () => {
+            Object.keys(answers).forEach(id => {
+                const input = document.getElementById(id);
+                input.value = '';
+                input.classList.remove('correct', 'incorrect');
+            });
+            totalVolumeEl.textContent = '0';
+            totalVolumeEl.classList.remove('correct', 'incorrect');
+            document.getElementById('score').textContent = '0';
+            document.getElementById('correctCount').textContent = '0 / 7';
+            document.getElementById('progressFill').style.width = '0%';
+            hintIndex = 0;
+            score = 0;
+            correctCount = 0;
+            showFeedback('Reset! Try again.', 'info');
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Learn gel electrophoresis - separating DNA fragments by size using an electric field and agarose gel.">
+    <title>Gel Electrophoresis | Module 2 | GeneStudy</title>
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
+
+    <link rel="stylesheet" href="../../css/reset.css">
+    <link rel="stylesheet" href="../../css/variables.css">
+    <link rel="stylesheet" href="../../css/typography.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/main.css">
+
+    <style>
+        /* Gel Electrophoresis Page Styles */
+
+        /* Gel Chamber */
+        .gel-chamber {
+            background: linear-gradient(145deg, #2a2a3a, #1a1a2a);
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            box-shadow: var(--shadow-xl);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .chamber-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-6);
+            color: white;
+        }
+
+        .power-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--text-sm);
+        }
+
+        .power-led {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--gray-600);
+            transition: all 0.3s ease;
+        }
+
+        .power-led.on {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+            animation: pulse-glow 1.5s infinite;
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 10px var(--success);
+            }
+
+            50% {
+                box-shadow: 0 0 20px var(--success);
+            }
+        }
+
+        .gel-container {
+            background: linear-gradient(180deg, #1a3a5a 0%, #0d2840 100%);
+            border: 3px solid #4a6a8a;
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .electrode {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: var(--text-xs);
+            font-weight: var(--font-bold);
+            letter-spacing: 1px;
+        }
+
+        .electrode-negative {
+            top: 0;
+            background: linear-gradient(90deg, #3B6EF6 0%, #5B8DEF 50%, #3B6EF6 100%);
+            color: white;
+        }
+
+        .electrode-positive {
+            bottom: 0;
+            background: linear-gradient(90deg, #EF4444 0%, #F87171 50%, #EF4444 100%);
+            color: white;
+        }
+
+        .gel-surface {
+            background: linear-gradient(180deg, rgba(200, 230, 255, 0.15) 0%, rgba(150, 200, 240, 0.1) 100%);
+            min-height: 400px;
+            position: relative;
+            margin: 12px 0;
+        }
+
+        .wells-row {
+            display: flex;
+            justify-content: space-around;
+            padding: var(--space-4) var(--space-6);
+            position: relative;
+        }
+
+        .well {
+            width: 50px;
+            height: 20px;
+            background: #0a1520;
+            border: 2px solid #2a4a6a;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-xs);
+            color: var(--gray-400);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .well:hover {
+            border-color: var(--primary-400);
+        }
+
+        .well.loaded {
+            background: linear-gradient(180deg, #14B8A6 0%, #0D9488 100%);
+            border-color: #2DD4BF;
+        }
+
+        /* DNA Bands */
+        .band-container {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            right: 0;
+            bottom: 40px;
+        }
+
+        .lane {
+            position: absolute;
+            width: 46px;
+            top: 0;
+            bottom: 0;
+        }
+
+        .band {
+            position: absolute;
+            height: 6px;
+            left: 4px;
+            right: 4px;
+            border-radius: 2px;
+            opacity: 0;
+            transition: top 2s ease-out, opacity 0.5s ease;
+        }
+
+        .band.visible {
+            opacity: 1;
+        }
+
+        .band.ladder {
+            background: linear-gradient(90deg, #F59E0B 0%, #FBBF24 50%, #F59E0B 100%);
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+        }
+
+        .band.sample {
+            background: linear-gradient(90deg, #14B8A6 0%, #2DD4BF 50%, #14B8A6 100%);
+            box-shadow: 0 0 8px rgba(20, 184, 166, 0.6);
+        }
+
+        .band.unknown {
+            background: linear-gradient(90deg, #8B5CF6 0%, #A78BFA 50%, #8B5CF6 100%);
+            box-shadow: 0 0 8px rgba(139, 92, 246, 0.6);
+        }
+
+        /* Size markers */
+        .size-ruler {
+            position: absolute;
+            left: -40px;
+            top: 60px;
+            bottom: 40px;
+            width: 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-size: 10px;
+            color: var(--gray-400);
+            font-family: var(--font-mono);
+        }
+
+        .size-marker {
+            text-align: right;
+            transform: translateY(-50%);
+        }
+
+        /* Controls */
+        .gel-controls {
+            display: flex;
+            gap: var(--space-4);
+            margin-top: var(--space-6);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .voltage-control {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            background: #1a1a2a;
+            padding: var(--space-3) var(--space-4);
+            border-radius: var(--radius-lg);
+            color: white;
+        }
+
+        .voltage-display {
+            font-family: var(--font-mono);
+            font-size: var(--text-lg);
+            color: var(--accent-400);
+            min-width: 60px;
+        }
+
+        /* Sample Selector */
+        .sample-panel {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            margin-top: var(--space-8);
+        }
+
+        .sample-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .sample-card {
+            background: var(--gray-50);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .sample-card:hover {
+            border-color: var(--primary-300);
+        }
+
+        .sample-card.selected {
+            border-color: var(--primary-500);
+            background: var(--primary-50);
+        }
+
+        .sample-icon {
+            font-size: 32px;
+            margin-bottom: var(--space-2);
+        }
+
+        .sample-name {
+            font-weight: var(--font-semibold);
+            margin-bottom: var(--space-1);
+        }
+
+        .sample-bands {
+            font-size: var(--text-sm);
+            color: var(--gray-500);
+        }
+
+        /* Direction Arrow */
+        .direction-arrow {
+            position: absolute;
+            right: -50px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--gray-400);
+            font-size: var(--text-xs);
+        }
+
+        .arrow-line {
+            width: 2px;
+            height: 80px;
+            background: linear-gradient(180deg, #3B6EF6 0%, #EF4444 100%);
+            margin: var(--space-2) 0;
+        }
+
+        /* Results Panel */
+        .results-panel {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            margin-top: var(--space-6);
+            display: none;
+        }
+
+        .results-panel.visible {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .band-analysis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .analysis-item {
+            text-align: center;
+            padding: var(--space-4);
+            background: var(--gray-50);
+            border-radius: var(--radius-lg);
+        }
+
+        .analysis-size {
+            font-family: var(--font-mono);
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+            color: var(--primary-600);
+        }
+
+        .analysis-label {
+            font-size: var(--text-sm);
+            color: var(--gray-500);
+        }
+
+        /* Theory cards */
+        .principle-card {
+            background: linear-gradient(135deg, var(--primary-50), var(--accent-50));
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            margin-bottom: var(--space-6);
+        }
+
+        .formula-highlight {
+            background: white;
+            padding: var(--space-4);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: var(--text-xl);
+            margin-top: var(--space-4);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Module Navigation */
+        .module-nav {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-6) 0;
+            border-top: 1px solid var(--gray-200);
+            margin-top: var(--space-12);
+        }
+
+        .nav-prev,
+        .nav-next {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--gray-600);
+            font-weight: var(--font-medium);
+            transition: color var(--transition-fast);
+        }
+
+        .nav-prev:hover,
+        .nav-next:hover {
+            color: var(--primary-500);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="../../index.html" class="logo">
+                <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="url(#logo-gradient)" stroke-width="2" fill="none" />
+                    <path d="M12 10 Q20 20, 12 30 M28 10 Q20 20, 28 30" stroke="url(#logo-gradient)" stroke-width="2"
+                        fill="none" />
+                    <circle cx="12" cy="14" r="3" fill="#3B6EF6" />
+                    <circle cx="28" cy="14" r="3" fill="#14B8A6" />
+                    <circle cx="12" cy="26" r="3" fill="#14B8A6" />
+                    <circle cx="28" cy="26" r="3" fill="#3B6EF6" />
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#3B6EF6" />
+                            <stop offset="100%" stop-color="#14B8A6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>GeneStudy</span>
+            </a>
+
+            <nav class="nav">
+                <a href="../module-1/dna-extraction.html" class="nav-link">Module 1</a>
+                <a href="gel-electrophoresis.html" class="nav-link active">Module 2</a>
+                <a href="../module-3/gene-therapy.html" class="nav-link">Module 3</a>
+                <a href="../../simulations/index.html" class="nav-link">Lab Sims</a>
+            </nav>
+
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-drawer">
+        <nav class="mobile-nav">
+            <a href="gel-electrophoresis.html" class="mobile-nav-link">Gel Electrophoresis</a>
+            <a href="blotting.html" class="mobile-nav-link">Blotting</a>
+            <a href="sequencing.html" class="mobile-nav-link">Sequencing</a>
+        </nav>
+    </div>
+
+    <!-- Page Content -->
+    <div class="page-wrapper">
+        <div class="page-header">
+            <div class="container">
+                <nav class="breadcrumbs" style="justify-content: center;">
+                    <a href="../../index.html">Home</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <a href="gel-electrophoresis.html">Module 2</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Gel Electrophoresis</span>
+                </nav>
+                <h1 class="page-title">Gel Electrophoresis</h1>
+                <p class="page-subtitle">Separating DNA fragments by size — smaller = faster</p>
+            </div>
+        </div>
+
+        <main class="container">
+
+            <!-- Introduction -->
+            <section class="section-sm" data-reveal>
+                <div class="card"
+                    style="background: linear-gradient(135deg, var(--primary-50), var(--accent-50)); border: none;">
+                    <div class="flex items-center gap-4" style="flex-wrap: wrap;">
+                        <div style="font-size: 48px;">⚡</div>
+                        <div>
+                            <h3 style="margin-bottom: var(--space-2);">The DNA Race</h3>
+                            <p style="margin: 0; color: var(--gray-700);">
+                                Gel electrophoresis is like a race for DNA fragments. An <strong>electric field</strong>
+                                pulls
+                                negatively-charged DNA through a gel matrix. <strong>Smaller fragments</strong> slip
+                                through faster,
+                                <strong>larger ones</strong> get held back. The result? Bands sorted by size!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- The Principle -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-primary">The Science</span>
+                    <h2>Why Does It Work?</h2>
+                </div>
+
+                <div class="grid grid-cols-3" style="gap: var(--space-6);">
+                    <div class="card text-center">
+                        <div style="font-size: 48px; margin-bottom: var(--space-3);">⊖</div>
+                        <h4>DNA is Negative</h4>
+                        <p class="text-small">DNA's phosphate backbone gives it a negative charge. It's attracted to the
+                            positive electrode (anode).</p>
+                    </div>
+
+                    <div class="card text-center">
+                        <div style="font-size: 48px; margin-bottom: var(--space-3);">🧫</div>
+                        <h4>Gel is a Sieve</h4>
+                        <p class="text-small">Agarose gel has tiny pores. Smaller DNA fragments navigate through easier
+                            than large ones.</p>
+                    </div>
+
+                    <div class="card text-center">
+                        <div style="font-size: 48px; margin-bottom: var(--space-3);">📏</div>
+                        <h4>Size = Distance</h4>
+                        <p class="text-small">After running, you can measure band position to estimate fragment size in
+                            base pairs (bp).</p>
+                    </div>
+                </div>
+
+                <div class="principle-card mt-8">
+                    <h4>💡 The Key Formula</h4>
+                    <p>There's an inverse relationship between fragment size and migration distance:</p>
+                    <div class="formula-highlight">
+                        log(size) ∝ 1/distance
+                    </div>
+                    <p class="text-small text-muted mt-4">This is why we use a <strong>DNA ladder</strong> with known
+                        sizes to create a standard curve and estimate unknown fragment sizes.</p>
+                </div>
+            </section>
+
+            <!-- Interactive Gel Simulator -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-accent">Interactive Lab</span>
+                    <h2>Gel Electrophoresis Simulator</h2>
+                    <p class="lead">Load samples, run the gel, and analyze the bands!</p>
+                </div>
+
+                <!-- Sample Selection -->
+                <div class="sample-panel">
+                    <h4 style="margin-bottom: var(--space-4);">1. Select Samples to Load</h4>
+                    <div class="sample-grid">
+                        <div class="sample-card selected" data-sample="ladder" onclick="selectSample(this)">
+                            <div class="sample-icon">📏</div>
+                            <div class="sample-name">DNA Ladder</div>
+                            <div class="sample-bands">100, 250, 500, 750, 1000 bp</div>
+                        </div>
+
+                        <div class="sample-card" data-sample="pcr" onclick="selectSample(this)">
+                            <div class="sample-icon">🧬</div>
+                            <div class="sample-name">PCR Product</div>
+                            <div class="sample-bands">~500 bp target gene</div>
+                        </div>
+
+                        <div class="sample-card" data-sample="digest" onclick="selectSample(this)">
+                            <div class="sample-icon">✂️</div>
+                            <div class="sample-name">Restriction Digest</div>
+                            <div class="sample-bands">Multiple fragments</div>
+                        </div>
+
+                        <div class="sample-card" data-sample="unknown" onclick="selectSample(this)">
+                            <div class="sample-icon">❓</div>
+                            <div class="sample-name">Unknown Sample</div>
+                            <div class="sample-bands">Size to determine</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gel Chamber -->
+                <div class="gel-chamber mt-8">
+                    <div class="chamber-header">
+                        <h4 style="margin: 0;">2. Gel Chamber</h4>
+                        <div class="power-indicator">
+                            <div class="power-led" id="powerLed"></div>
+                            <span id="powerStatus">Power OFF</span>
+                        </div>
+                    </div>
+
+                    <div class="gel-container" style="position: relative;">
+                        <div class="electrode electrode-negative">− CATHODE (−)</div>
+
+                        <div class="gel-surface" id="gelSurface">
+                            <div class="wells-row">
+                                <div class="well loaded" data-lane="0" id="well0">L</div>
+                                <div class="well" data-lane="1" id="well1">1</div>
+                                <div class="well" data-lane="2" id="well2">2</div>
+                                <div class="well" data-lane="3" id="well3">3</div>
+                                <div class="well" data-lane="4" id="well4">4</div>
+                            </div>
+
+                            <div class="band-container" id="bandContainer">
+                                <!-- Bands will be dynamically added -->
+                            </div>
+                        </div>
+
+                        <div class="electrode electrode-positive">+ ANODE (+)</div>
+
+                        <div class="direction-arrow">
+                            <span>−</span>
+                            <div class="arrow-line"></div>
+                            <span>+</span>
+                            <span style="margin-top: 4px;">DNA flow</span>
+                        </div>
+                    </div>
+
+                    <div class="gel-controls">
+                        <div class="voltage-control">
+                            <label>Voltage:</label>
+                            <input type="range" id="voltageSlider" min="50" max="150" value="100" style="width: 100px;">
+                            <span class="voltage-display" id="voltageDisplay">100V</span>
+                        </div>
+
+                        <button class="btn btn-primary" id="loadBtn">Load Samples</button>
+                        <button class="btn btn-accent" id="runBtn" disabled>⚡ Run Gel</button>
+                        <button class="btn btn-secondary" id="resetBtn">↺ Reset</button>
+                    </div>
+                </div>
+
+                <!-- Results -->
+                <div class="results-panel" id="resultsPanel">
+                    <h4 style="margin-bottom: var(--space-4);">3. Band Analysis</h4>
+                    <div class="band-analysis" id="bandAnalysis">
+                        <!-- Results will be dynamically added -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Gel Interpretation -->
+            <section class="section" data-reveal>
+                <div class="text-center mb-8">
+                    <span class="label text-primary">Reading Results</span>
+                    <h2>Interpreting Your Gel</h2>
+                </div>
+
+                <div class="grid grid-cols-2" style="gap: var(--space-6);">
+                    <div class="card">
+                        <h4 style="color: var(--success);">✓ Good Results</h4>
+                        <ul style="padding-left: var(--space-5); color: var(--gray-700);">
+                            <li><strong>Sharp bands</strong> — Clean, focused lines</li>
+                            <li><strong>Clear separation</strong> — Distinct distances between bands</li>
+                            <li><strong>Ladder is visible</strong> — All marker bands present</li>
+                            <li><strong>Sample bands align</strong> — Consistent across lanes</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h4 style="color: var(--error);">✗ Problem Signs</h4>
+                        <ul style="padding-left: var(--space-5); color: var(--gray-700);">
+                            <li><strong>Smearing</strong> — DNA degradation or overloading</li>
+                            <li><strong>No bands</strong> — Failed PCR or no DNA loaded</li>
+                            <li><strong>Fuzzy bands</strong> — Too much DNA or wrong voltage</li>
+                            <li><strong>Uneven migration</strong> — Air bubbles or gel issues</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Key Parameters -->
+            <section class="section bg-secondary"
+                style="margin: 0 calc(-50vw + 50%); padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%);"
+                data-reveal>
+                <div class="container">
+                    <div class="text-center mb-8">
+                        <span class="label text-accent">Lab Tips</span>
+                        <h2>Key Parameters</h2>
+                    </div>
+
+                    <div class="grid grid-cols-3" style="gap: var(--space-6);">
+                        <div class="card">
+                            <h5>Agarose Concentration</h5>
+                            <table style="width: 100%; margin-top: var(--space-3);">
+                                <tr>
+                                    <td><strong>0.7%</strong></td>
+                                    <td>Large fragments (5-10 kb)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>1.0%</strong></td>
+                                    <td>Standard (0.5-7 kb)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>2.0%</strong></td>
+                                    <td>Small fragments (&lt;500 bp)</td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div class="card">
+                            <h5>Voltage</h5>
+                            <p class="text-small">Standard: <strong>5-8 V/cm</strong> of gel length</p>
+                            <p class="text-small mt-2">Higher voltage = faster run but less resolution</p>
+                            <p class="text-small mt-2">Lower voltage = better separation but takes longer</p>
+                        </div>
+
+                        <div class="card">
+                            <h5>Loading Dye</h5>
+                            <p class="text-small">Contains:</p>
+                            <ul class="text-small" style="padding-left: var(--space-4);">
+                                <li><strong>Glycerol</strong> — Makes DNA sink into well</li>
+                                <li><strong>Tracking dye</strong> — See migration progress</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Key Takeaways -->
+            <section class="section" data-reveal>
+                <div class="card"
+                    style="background: linear-gradient(135deg, var(--gray-900), var(--gray-800)); color: white;">
+                    <h3 style="color: white; margin-bottom: var(--space-4);">📋 Key Takeaways</h3>
+                    <div class="grid grid-cols-2" style="gap: var(--space-6);">
+                        <div>
+                            <h5 style="color: var(--accent-400);">Remember</h5>
+                            <ul style="padding-left: var(--space-5); color: var(--gray-300);">
+                                <li>DNA runs from <strong style="color: white;">negative</strong> to <strong
+                                        style="color: white;">positive</strong></li>
+                                <li><strong style="color: white;">Smaller</strong> fragments travel <strong
+                                        style="color: white;">farther</strong></li>
+                                <li>Use a <strong style="color: white;">ladder</strong> to estimate sizes</li>
+                                <li>Ethidium bromide or SYBR Safe to <strong style="color: white;">visualize</strong>
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 style="color: var(--accent-400);">Applications</h5>
+                            <ul style="padding-left: var(--space-5); color: var(--gray-300);">
+                                <li>Checking <strong style="color: white;">PCR products</strong></li>
+                                <li>Verifying <strong style="color: white;">restriction digests</strong></li>
+                                <li>Analyzing <strong style="color: white;">DNA fingerprints</strong></li>
+                                <li>Quality control before <strong style="color: white;">sequencing</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module Navigation -->
+            <nav class="module-nav">
+                <a href="../module-1/amplification.html" class="nav-prev">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    Previous: Amplification
+                </a>
+                <a href="blotting.html" class="nav-next">
+                    Next: Blotting Techniques
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </a>
+            </nav>
+
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+                <p class="footer-copyright">© 2026 GeneStudy. Built for learning.</p>
+                <p class="footer-copyright">Module 2: Analysis & Sequencing</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../../js/navigation.js"></script>
+    <script src="../../js/animations.js"></script>
+    <script src="../../js/interactions.js"></script>
+
+    <script>
+        // Sample data - band sizes in bp and migration positions (%)
+        const samples = {
+            ladder: {
+                name: 'DNA Ladder',
+                bands: [
+                    { size: 1000, position: 20 },
+                    { size: 750, position: 30 },
+                    { size: 500, position: 45 },
+                    { size: 250, position: 65 },
+                    { size: 100, position: 85 }
+                ],
+                type: 'ladder'
+            },
+            pcr: {
+                name: 'PCR Product',
+                bands: [
+                    { size: 520, position: 43 }
+                ],
+                type: 'sample'
+            },
+            digest: {
+                name: 'Restriction Digest',
+                bands: [
+                    { size: 800, position: 27 },
+                    { size: 450, position: 50 },
+                    { size: 200, position: 72 }
+                ],
+                type: 'sample'
+            },
+            unknown: {
+                name: 'Unknown',
+                bands: [
+                    { size: 350, position: 58 }
+                ],
+                type: 'unknown'
+            }
+        };
+
+        let selectedSamples = ['ladder'];
+        let isRunning = false;
+        let hasRun = false;
+
+        // Select sample
+        function selectSample(element) {
+            const sample = element.dataset.sample;
+
+            if (sample === 'ladder') {
+                // Ladder is always selected
+                return;
+            }
+
+            element.classList.toggle('selected');
+
+            if (element.classList.contains('selected')) {
+                if (!selectedSamples.includes(sample)) {
+                    selectedSamples.push(sample);
+                }
+            } else {
+                selectedSamples = selectedSamples.filter(s => s !== sample);
+            }
+
+            updateWells();
+        }
+
+        function updateWells() {
+            for (let i = 1; i <= 4; i++) {
+                const well = document.getElementById(`well${i}`);
+                const sampleIndex = i;
+
+                if (selectedSamples[sampleIndex]) {
+                    well.classList.add('loaded');
+                    well.textContent = selectedSamples[sampleIndex].charAt(0).toUpperCase();
+                } else {
+                    well.classList.remove('loaded');
+                    well.textContent = i;
+                }
+            }
+        }
+
+        // Voltage slider
+        const voltageSlider = document.getElementById('voltageSlider');
+        const voltageDisplay = document.getElementById('voltageDisplay');
+
+        voltageSlider.addEventListener('input', () => {
+            voltageDisplay.textContent = `${voltageSlider.value}V`;
+        });
+
+        // Load samples button
+        document.getElementById('loadBtn').addEventListener('click', () => {
+            selectedSamples = ['ladder'];
+            document.querySelectorAll('.sample-card.selected').forEach(card => {
+                const sample = card.dataset.sample;
+                if (sample !== 'ladder' && !selectedSamples.includes(sample)) {
+                    selectedSamples.push(sample);
+                }
+            });
+
+            updateWells();
+            document.getElementById('runBtn').disabled = false;
+        });
+
+        // Run gel
+        document.getElementById('runBtn').addEventListener('click', () => {
+            if (isRunning) return;
+
+            isRunning = true;
+            hasRun = true;
+
+            const powerLed = document.getElementById('powerLed');
+            const powerStatus = document.getElementById('powerStatus');
+
+            powerLed.classList.add('on');
+            powerStatus.textContent = 'Running...';
+
+            // Create bands
+            const bandContainer = document.getElementById('bandContainer');
+            bandContainer.innerHTML = '';
+
+            const laneWidth = 50;
+            const laneSpacing = (bandContainer.offsetWidth - (5 * laneWidth)) / 6;
+
+            selectedSamples.forEach((sampleKey, laneIndex) => {
+                const sample = samples[sampleKey];
+                if (!sample) return;
+
+                const laneX = laneSpacing + laneIndex * (laneWidth + laneSpacing);
+
+                sample.bands.forEach((band, bandIndex) => {
+                    const bandEl = document.createElement('div');
+                    bandEl.className = `band ${sample.type}`;
+                    bandEl.style.left = `${laneX}px`;
+                    bandEl.style.width = `${laneWidth - 8}px`;
+                    bandEl.style.top = '0%';
+                    bandEl.dataset.targetPosition = band.position;
+                    bandEl.dataset.size = band.size;
+                    bandContainer.appendChild(bandEl);
+
+                    // Animate with delay
+                    setTimeout(() => {
+                        bandEl.classList.add('visible');
+                        bandEl.style.top = `${band.position}%`;
+                    }, 100 + bandIndex * 200);
+                });
+            });
+
+            // Simulation duration based on voltage
+            const voltage = parseInt(voltageSlider.value);
+            const duration = 5000 * (100 / voltage);
+
+            setTimeout(() => {
+                isRunning = false;
+                powerLed.classList.remove('on');
+                powerStatus.textContent = 'Complete';
+
+                // Show results
+                showResults();
+            }, duration);
+        });
+
+        function showResults() {
+            const resultsPanel = document.getElementById('resultsPanel');
+            const bandAnalysis = document.getElementById('bandAnalysis');
+
+            bandAnalysis.innerHTML = '';
+
+            selectedSamples.forEach((sampleKey) => {
+                const sample = samples[sampleKey];
+                if (!sample) return;
+
+                sample.bands.forEach(band => {
+                    const item = document.createElement('div');
+                    item.className = 'analysis-item';
+                    item.innerHTML = `
+            <div class="analysis-size">${band.size} bp</div>
+            <div class="analysis-label">${sample.name}</div>
+          `;
+                    bandAnalysis.appendChild(item);
+                });
+            });
+
+            resultsPanel.classList.add('visible');
+        }
+
+        // Reset
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            isRunning = false;
+            hasRun = false;
+
+            document.getElementById('powerLed').classList.remove('on');
+            document.getElementById('powerStatus').textContent = 'Power OFF';
+            document.getElementById('bandContainer').innerHTML = '';
+            document.getElementById('resultsPanel').classList.remove('visible');
+            document.getElementById('runBtn').disabled = true;
+
+            // Reset samples
+            selectedSamples = ['ladder'];
+            document.querySelectorAll('.sample-card').forEach(card => {
+                if (card.dataset.sample === 'ladder') {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+            updateWells();
+        });
+
+        // Initialize
+        updateWells();
+    </script>
+</body>
+
+</html>

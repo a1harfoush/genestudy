@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Learn DNA amplification methods - Molecular Cloning (in vivo) and PCR (in vitro) for making copies of DNA.">
+    <title>Amplification | Module 1 | GeneStudy</title>
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
+
+    <link rel="stylesheet" href="../../css/reset.css">
+    <link rel="stylesheet" href="../../css/variables.css">
+    <link rel="stylesheet" href="../../css/typography.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/main.css">
+
+    <style>
+        /* Amplification Page Styles */
+
+        /* Tabs */
+        .method-tabs {
+            display: flex;
+            gap: var(--space-2);
+            margin-bottom: var(--space-8);
+            border-bottom: 2px solid var(--gray-200);
+            padding-bottom: var(--space-2);
+        }
+
+        .method-tab {
+            padding: var(--space-3) var(--space-6);
+            font-weight: var(--font-semibold);
+            color: var(--gray-500);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        .method-tab:hover {
+            color: var(--primary-500);
+            background: var(--primary-50);
+        }
+
+        .method-tab.active {
+            color: var(--primary-600);
+            background: var(--primary-100);
+        }
+
+        .method-content {
+            display: none;
+        }
+
+        .method-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Tools Gallery */
+        .tools-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-6);
+        }
+
+        @media (max-width: 768px) {
+            .tools-gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tool-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            text-align: center;
+            border: 2px solid var(--gray-100);
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+
+        .tool-card:hover {
+            border-color: var(--primary-300);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .tool-icon {
+            font-size: 64px;
+            margin-bottom: var(--space-4);
+        }
+
+        .tool-metaphor {
+            font-size: var(--text-sm);
+            color: var(--gray-500);
+            margin-bottom: var(--space-2);
+        }
+
+        .tool-name {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            color: var(--gray-900);
+            margin-bottom: var(--space-3);
+        }
+
+        .tool-description {
+            font-size: var(--text-sm);
+            color: var(--gray-600);
+        }
+
+        /* DNA Ends Animation */
+        .dna-ends-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-8);
+            margin: var(--space-8) 0;
+        }
+
+        .dna-end-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            text-align: center;
+            border: 1px solid var(--gray-200);
+        }
+
+        .dna-end-visual {
+            font-family: var(--font-mono);
+            font-size: var(--text-lg);
+            padding: var(--space-4);
+            background: var(--gray-50);
+            border-radius: var(--radius-lg);
+            margin: var(--space-4) 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .strand {
+            display: flex;
+            gap: 2px;
+        }
+
+        .base {
+            padding: var(--space-1) var(--space-2);
+            border-radius: var(--radius-sm);
+            font-weight: var(--font-bold);
+        }
+
+        .base-a {
+            background: #22C55E20;
+            color: #22C55E;
+        }
+
+        .base-t {
+            background: #EF444420;
+            color: #EF4444;
+        }
+
+        .base-c {
+            background: #3B6EF620;
+            color: #3B6EF6;
+        }
+
+        .base-g {
+            background: #F59E0B20;
+            color: #F59E0B;
+        }
+
+        .base-gap {
+            background: transparent;
+            color: transparent;
+        }
+
+        /* Timeline */
+        .workflow-timeline {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: var(--space-8) 0;
+            padding: 0 var(--space-4);
+        }
+
+        .workflow-timeline::before {
+            content: '';
+            position: absolute;
+            top: 24px;
+            left: 10%;
+            right: 10%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-200), var(--accent-200));
+            border-radius: var(--radius-full);
+        }
+
+        .timeline-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+        }
+
+        .timeline-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            background: var(--bg-card);
+            border: 3px solid var(--primary-500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: var(--space-3);
+        }
+
+        .timeline-label {
+            font-weight: var(--font-semibold);
+            color: var(--gray-700);
+            font-size: var(--text-sm);
+        }
+
+        .timeline-desc {
+            font-size: var(--text-xs);
+            color: var(--gray-500);
+            margin-top: var(--space-1);
+            max-width: 120px;
+        }
+
+        /* Vector Builder */
+        .vector-builder {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .plasmid-container {
+            display: flex;
+            gap: var(--space-8);
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .plasmid-visual {
+            flex: 1;
+            min-width: 280px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .plasmid-svg {
+            width: 280px;
+            height: 280px;
+        }
+
+        .feature-zone {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .feature-zone:hover {
+            filter: brightness(1.1);
+        }
+
+        .feature-zone.active {
+            animation: pulse-feature 1s infinite;
+        }
+
+        @keyframes pulse-feature {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .plasmid-controls {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .feature-toggles {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .feature-toggle {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-3) var(--space-4);
+            background: var(--gray-50);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: 2px solid transparent;
+        }
+
+        .feature-toggle:hover {
+            background: var(--gray-100);
+        }
+
+        .feature-toggle.active {
+            background: var(--primary-50);
+            border-color: var(--primary-400);
+        }
+
+        .feature-checkbox {
+            width: 24px;
+            height: 24px;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--gray-300);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+
+        .feature-toggle.active .feature-checkbox {
+            background: var(--primary-500);
+            border-color: var(--primary-500);
+            color: white;
+        }
+
+        .vector-status {
+            margin-top: var(--space-6);
+            padding: var(--space-4);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            font-weight: var(--font-semibold);
+            transition: all 0.3s ease;
+        }
+
+        .vector-status.invalid {
+            background: var(--error-light);
+            color: var(--error-dark);
+        }
+
+        .vector-status.valid {
+            background: var(--success-light);
+            color: var(--success-dark);
+        }
+
+        /* PCR Thermal Cycler */
+        .thermal-cycler {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            color: white;
+        }
+
+        .cycler-display {
+            background: #0a0a15;
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            text-align: center;
+            margin-bottom: var(--space-6);
+            border: 2px solid #2a2a4a;
+        }
+
+        .temp-display {
+            font-family: var(--font-mono);
+            font-size: var(--text-5xl);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-2);
+            transition: color 0.3s ease;
+        }
+
+        .temp-denaturation {
+            color: #EF4444;
+        }
+
+        .temp-annealing {
+            color: #3B6EF6;
+        }
+
+        .temp-extension {
+            color: #22C55E;
+        }
+
+        .phase-label {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            margin-bottom: var(--space-4);
+        }
+
+        .cycle-info {
+            display: flex;
+            justify-content: space-around;
+            margin-top: var(--space-4);
+            padding-top: var(--space-4);
+            border-top: 1px solid #2a2a4a;
+        }
+
+        .cycle-stat {
+            text-align: center;
+        }
+
+        .cycle-stat-value {
+            font-family: var(--font-mono);
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+            color: var(--accent-400);
+        }
+
+        .cycle-stat-label {
+            font-size: var(--text-sm);
+            color: #888;
+        }
+
+        .cycler-controls {
+            display: flex;
+            gap: var(--space-4);
+            justify-content: center;
+        }
+
+        .speed-controls {
+            display: flex;
+            gap: var(--space-2);
+            margin-top: var(--space-4);
+            justify-content: center;
+        }
+
+        .speed-btn {
+            padding: var(--space-2) var(--space-4);
+            border-radius: var(--radius-md);
+            background: #2a2a4a;
+            color: #aaa;
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            transition: all var(--transition-fast);
+        }
+
+        .speed-btn:hover,
+        .speed-btn.active {
+            background: var(--primary-500);
+            color: white;
+        }
+
+        /* DNA Visualization */
+        .dna-animation {
+            background: #0a0a15;
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            margin-top: var(--space-6);
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dna-strands {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+        }
+
+        .dna-strand {
+            display: flex;
+            gap: 2px;
+            transition: all 0.5s ease;
+        }
+
+        .dna-strand.split {
+            transform: translateY(-20px);
+        }
+
+        .dna-strand.complement.split {
+            transform: translateY(20px);
+        }
+
+        /* PCR Variants */
+        .variants-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-4);
+        }
+
+        @media (max-width: 768px) {
+            .variants-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .variant-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--space-5);
+            border: 1px solid var(--gray-200);
+            transition: all var(--transition-base);
+        }
+
+        .variant-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .variant-icon {
+            font-size: 32px;
+            margin-bottom: var(--space-3);
+        }
+
+        .variant-name {
+            font-weight: var(--font-bold);
+            color: var(--gray-900);
+            margin-bottom: var(--space-2);
+        }
+
+        .variant-full-name {
+            font-size: var(--text-sm);
+            color: var(--primary-500);
+            margin-bottom: var(--space-2);
+        }
+
+        .variant-use {
+            font-size: var(--text-sm);
+            color: var(--gray-600);
+        }
+
+        /* Comparison Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: var(--space-4);
+            text-align: left;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .comparison-table th {
+            background: var(--gray-900);
+            color: white;
+            font-weight: var(--font-semibold);
+        }
+
+        .comparison-table th:first-child {
+            background: var(--gray-800);
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table tr:hover td {
+            background: var(--gray-50);
+        }
+
+        .comparison-table .feature-col {
+            font-weight: var(--font-medium);
+            color: var(--gray-700);
+        }
+
+        /* Module Navigation */
+        .module-nav {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-6) 0;
+            border-top: 1px solid var(--gray-200);
+            margin-top: var(--space-12);
+        }
+
+        .nav-prev,
+        .nav-next {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--gray-600);
+            font-weight: var(--font-medium);
+            transition: color var(--transition-fast);
+        }
+
+        .nav-prev:hover,
+        .nav-next:hover {
+            color: var(--primary-500);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="../../index.html" class="logo">
+                <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="url(#logo-gradient)" stroke-width="2" fill="none" />
+                    <path d="M12 10 Q20 20, 12 30 M28 10 Q20 20, 28 30" stroke="url(#logo-gradient)" stroke-width="2"
+                        fill="none" />
+                    <circle cx="12" cy="14" r="3" fill="#3B6EF6" />
+                    <circle cx="28" cy="14" r="3" fill="#14B8A6" />
+                    <circle cx="12" cy="26" r="3" fill="#14B8A6" />
+                    <circle cx="28" cy="26" r="3" fill="#3B6EF6" />
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#3B6EF6" />
+                            <stop offset="100%" stop-color="#14B8A6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>GeneStudy</span>
+            </a>
+
+            <nav class="nav">
+                <a href="dna-extraction.html" class="nav-link active">Module 1</a>
+                <a href="../module-2/gel-electrophoresis.html" class="nav-link">Module 2</a>
+                <a href="../module-3/gene-therapy.html" class="nav-link">Module 3</a>
+                <a href="../../simulations/index.html" class="nav-link">Lab Sims</a>
+            </nav>
+
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-drawer">
+        <nav class="mobile-nav">
+            <a href="dna-extraction.html" class="mobile-nav-link">DNA Extraction</a>
+            <a href="quality-control.html" class="mobile-nav-link">Quality Control</a>
+            <a href="amplification.html" class="mobile-nav-link">Amplification</a>
+        </nav>
+    </div>
+
+    <!-- Page Content -->
+    <div class="page-wrapper">
+        <div class="page-header">
+            <div class="container">
+                <nav class="breadcrumbs" style="justify-content: center;">
+                    <a href="../../index.html">Home</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <a href="dna-extraction.html">Module 1</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Amplification</span>
+                </nav>
+                <h1 class="page-title">Amplification</h1>
+                <p class="page-subtitle">Making copies of DNA — Nature's way vs. the machine way</p>
+            </div>
+        </div>
+
+        <main class="container">
+
+            <!-- Introduction -->
+            <section class="section-sm" data-reveal>
+                <div class="card"
+                    style="background: linear-gradient(135deg, var(--primary-50), var(--accent-50)); border: none;">
+                    <div class="flex items-center gap-4" style="flex-wrap: wrap;">
+                        <div style="font-size: 48px;">📋</div>
+                        <div>
+                            <h3 style="margin-bottom: var(--space-2);">Why Amplify?</h3>
+                            <p style="margin: 0; color: var(--gray-700);">
+                                You rarely extract enough DNA to study directly. You need to <strong>photocopy</strong>
+                                it.
+                                You have two choices: use living cells (In Vivo) or a machine (In Vitro).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Method Tabs -->
+            <section class="section" data-reveal>
+                <div class="method-tabs">
+                    <button class="method-tab active" data-method="cloning">🧫 Molecular Cloning (In Vivo)</button>
+                    <button class="method-tab" data-method="pcr">🔬 PCR (In Vitro)</button>
+                </div>
+
+                <!-- Cloning Content -->
+                <div class="method-content active" id="cloning-content">
+                    <div class="text-center mb-8">
+                        <h2>Molecular Cloning</h2>
+                        <p class="lead">Making copies inside a living host cell (usually bacteria)</p>
+                    </div>
+
+                    <!-- The Tools -->
+                    <h3 class="mb-4">The Tools</h3>
+                    <div class="tools-gallery">
+                        <div class="tool-card">
+                            <div class="tool-icon">✂️</div>
+                            <div class="tool-metaphor">The Scissors</div>
+                            <div class="tool-name">Restriction Enzymes</div>
+                            <div class="tool-description">Bacterial enzymes that cut DNA at specific palindrome
+                                sequences</div>
+                        </div>
+
+                        <div class="tool-card">
+                            <div class="tool-icon">🚛</div>
+                            <div class="tool-metaphor">The Delivery Truck</div>
+                            <div class="tool-name">Vectors</div>
+                            <div class="tool-description">DNA molecules that carry your target gene into the host cell
+                            </div>
+                        </div>
+
+                        <div class="tool-card">
+                            <div class="tool-icon">🩹</div>
+                            <div class="tool-metaphor">The Glue</div>
+                            <div class="tool-name">DNA Ligase</div>
+                            <div class="tool-description">Enzyme that seals the DNA backbone after insertion</div>
+                        </div>
+                    </div>
+
+                    <!-- Sticky vs Blunt Ends -->
+                    <h3 class="mt-12 mb-4">Sticky vs Blunt Ends</h3>
+                    <div class="dna-ends-container">
+                        <div class="dna-end-card">
+                            <h4 style="color: var(--success);">Sticky Ends</h4>
+                            <p class="text-small text-muted">Staggered cuts — like Velcro, easy to reattach</p>
+                            <div class="dna-end-visual">
+                                <div class="strand">
+                                    <span class="base base-a">A</span>
+                                    <span class="base base-a">A</span>
+                                    <span class="base base-t">T</span>
+                                    <span class="base base-t">T</span>
+                                    <span class="base base-gap">—</span>
+                                </div>
+                                <div style="color: var(--gray-400);">↑ overhang</div>
+                                <div class="strand">
+                                    <span class="base base-gap">—</span>
+                                    <span class="base base-gap">—</span>
+                                    <span class="base base-a">A</span>
+                                    <span class="base base-a">A</span>
+                                    <span class="base base-t">T</span>
+                                </div>
+                            </div>
+                            <span class="badge badge-success">Preferred for cloning</span>
+                        </div>
+
+                        <div class="dna-end-card">
+                            <h4 style="color: var(--warning);">Blunt Ends</h4>
+                            <p class="text-small text-muted">Straight cuts — harder to attach</p>
+                            <div class="dna-end-visual">
+                                <div class="strand">
+                                    <span class="base base-c">C</span>
+                                    <span class="base base-c">C</span>
+                                    <span class="base base-g">G</span>
+                                    <span class="base base-g">G</span>
+                                </div>
+                                <div style="color: var(--gray-400);">| flush |</div>
+                                <div class="strand">
+                                    <span class="base base-g">G</span>
+                                    <span class="base base-g">G</span>
+                                    <span class="base base-c">C</span>
+                                    <span class="base base-c">C</span>
+                                </div>
+                            </div>
+                            <span class="badge badge-warning">Less efficient</span>
+                        </div>
+                    </div>
+
+                    <!-- Cloning Workflow -->
+                    <h3 class="mt-12 mb-4">The Cloning Workflow</h3>
+                    <div class="workflow-timeline">
+                        <div class="timeline-step">
+                            <div class="timeline-icon">✂️</div>
+                            <div class="timeline-label">Isolation</div>
+                            <div class="timeline-desc">Cut gene and vector with same enzyme</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-icon">🔗</div>
+                            <div class="timeline-label">Ligation</div>
+                            <div class="timeline-desc">Glue gene into vector with ligase</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-icon">🦠</div>
+                            <div class="timeline-label">Transfection</div>
+                            <div class="timeline-desc">Put vector into bacteria</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-icon">🧫</div>
+                            <div class="timeline-label">Selection</div>
+                            <div class="timeline-desc">Grow on antibiotic plates</div>
+                        </div>
+                    </div>
+
+                    <!-- Vector Requirements -->
+                    <h3 class="mt-12 mb-4">Build Your Own Vector</h3>
+                    <p class="text-muted mb-4">A valid vector needs 3 essential features. Toggle them to see if your
+                        vector works!</p>
+
+                    <div class="vector-builder">
+                        <div class="plasmid-container">
+                            <div class="plasmid-visual">
+                                <svg class="plasmid-svg" viewBox="0 0 280 280">
+                                    <defs>
+                                        <linearGradient id="plasmidGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#E0E7FF" />
+                                            <stop offset="100%" stop-color="#C7D2FE" />
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- Plasmid circle -->
+                                    <circle cx="140" cy="140" r="100" fill="none" stroke="url(#plasmidGradient)"
+                                        stroke-width="20" />
+
+                                    <!-- ORI zone -->
+                                    <path id="ori-zone" class="feature-zone" d="M 140 40 A 100 100 0 0 1 220 90"
+                                        fill="none" stroke="#22C55E" stroke-width="20" opacity="0.3" />
+
+                                    <!-- Restriction site zone -->
+                                    <path id="restriction-zone" class="feature-zone"
+                                        d="M 220 90 A 100 100 0 0 1 220 190" fill="none" stroke="#3B6EF6"
+                                        stroke-width="20" opacity="0.3" />
+
+                                    <!-- Marker gene zone -->
+                                    <path id="marker-zone" class="feature-zone" d="M 220 190 A 100 100 0 0 1 60 190"
+                                        fill="none" stroke="#F59E0B" stroke-width="20" opacity="0.3" />
+
+                                    <!-- Center label -->
+                                    <text x="140" y="135" text-anchor="middle" fill="#6B7280" font-size="14"
+                                        font-weight="600">pGENE</text>
+                                    <text x="140" y="155" text-anchor="middle" fill="#9CA3AF" font-size="12">Plasmid
+                                        Vector</text>
+                                </svg>
+                            </div>
+
+                            <div class="plasmid-controls">
+                                <h4 style="margin-bottom: var(--space-4);">Required Features</h4>
+                                <div class="feature-toggles">
+                                    <div class="feature-toggle" data-feature="ori" onclick="toggleFeature('ori')">
+                                        <div class="feature-checkbox">✓</div>
+                                        <div>
+                                            <div style="font-weight: var(--font-semibold);">Origin of Replication (ORI)
+                                            </div>
+                                            <div style="font-size: var(--text-sm); color: var(--gray-500);">So it can
+                                                copy itself</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="feature-toggle" data-feature="restriction"
+                                        onclick="toggleFeature('restriction')">
+                                        <div class="feature-checkbox">✓</div>
+                                        <div>
+                                            <div style="font-weight: var(--font-semibold);">Restriction Site (MCS)</div>
+                                            <div style="font-size: var(--text-sm); color: var(--gray-500);">A place to
+                                                cut and insert your gene</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="feature-toggle" data-feature="marker" onclick="toggleFeature('marker')">
+                                        <div class="feature-checkbox">✓</div>
+                                        <div>
+                                            <div style="font-weight: var(--font-semibold);">Marker Gene</div>
+                                            <div style="font-size: var(--text-sm); color: var(--gray-500);">Antibiotic
+                                                resistance to prove uptake</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="vector-status invalid" id="vectorStatus">
+                                    ❌ Add all 3 features to create a valid vector
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PCR Content -->
+                <div class="method-content" id="pcr-content">
+                    <div class="text-center mb-8">
+                        <h2>Polymerase Chain Reaction (PCR)</h2>
+                        <p class="lead">Amplifying DNA in a test tube — fast and powerful</p>
+                    </div>
+
+                    <!-- PCR Ingredients -->
+                    <h3 class="mb-4">The Ingredients</h3>
+                    <div class="grid grid-cols-4" style="gap: var(--space-4);">
+                        <div class="card text-center">
+                            <div style="font-size: 32px; margin-bottom: var(--space-2);">🧬</div>
+                            <h5>Target DNA</h5>
+                            <p class="text-small text-muted">The template to copy</p>
+                        </div>
+                        <div class="card text-center">
+                            <div style="font-size: 32px; margin-bottom: var(--space-2);">📍</div>
+                            <h5>Primers</h5>
+                            <p class="text-small text-muted">Short ssDNA (18-22 bp) that bracket the target</p>
+                        </div>
+                        <div class="card text-center">
+                            <div style="font-size: 32px; margin-bottom: var(--space-2);">🔥</div>
+                            <h5>Taq Polymerase</h5>
+                            <p class="text-small text-muted">Heat-stable enzyme that builds DNA</p>
+                        </div>
+                        <div class="card text-center">
+                            <div style="font-size: 32px; margin-bottom: var(--space-2);">🧱</div>
+                            <h5>dNTPs</h5>
+                            <p class="text-small text-muted">Free nucleotides (A, T, C, G)</p>
+                        </div>
+                    </div>
+
+                    <!-- Thermal Cycler Simulator -->
+                    <h3 class="mt-12 mb-4">PCR Thermal Cycler Simulator</h3>
+                    <div class="thermal-cycler" id="thermalCycler">
+                        <div class="cycler-display">
+                            <div class="temp-display temp-denaturation" id="tempDisplay">95°C</div>
+                            <div class="phase-label" id="phaseLabel">DENATURATION</div>
+                            <div class="progress-bar"
+                                style="height: 8px; background: #2a2a4a; margin-top: var(--space-4);">
+                                <div class="progress-fill" id="phaseProgress"
+                                    style="width: 0%; transition: width 0.1s linear;"></div>
+                            </div>
+
+                            <div class="cycle-info">
+                                <div class="cycle-stat">
+                                    <div class="cycle-stat-value" id="cycleCount">0</div>
+                                    <div class="cycle-stat-label">Cycle</div>
+                                </div>
+                                <div class="cycle-stat">
+                                    <div class="cycle-stat-value" id="copyCount">1</div>
+                                    <div class="cycle-stat-label">DNA Copies</div>
+                                </div>
+                                <div class="cycle-stat">
+                                    <div class="cycle-stat-value" id="timeRemaining">--</div>
+                                    <div class="cycle-stat-label">Phase Time</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cycler-controls">
+                            <button class="btn btn-primary" id="startPcr">
+                                <span>▶</span> Start PCR
+                            </button>
+                            <button class="btn btn-secondary" id="resetPcr">
+                                ↺ Reset
+                            </button>
+                        </div>
+
+                        <div class="speed-controls">
+                            <button class="speed-btn active" data-speed="1">1×</button>
+                            <button class="speed-btn" data-speed="2">2×</button>
+                            <button class="speed-btn" data-speed="4">4×</button>
+                        </div>
+
+                        <div class="dna-animation" id="dnaAnimation">
+                            <div class="dna-strands">
+                                <div class="dna-strand" id="strand1">
+                                    <span class="base base-a">A</span>
+                                    <span class="base base-t">T</span>
+                                    <span class="base base-c">C</span>
+                                    <span class="base base-g">G</span>
+                                    <span class="base base-a">A</span>
+                                    <span class="base base-t">T</span>
+                                    <span class="base base-c">C</span>
+                                    <span class="base base-g">G</span>
+                                </div>
+                                <div style="text-align: center; color: #666; font-size: 12px;" id="bondIndicator">| | |
+                                    | | | | |</div>
+                                <div class="dna-strand complement" id="strand2">
+                                    <span class="base base-t">T</span>
+                                    <span class="base base-a">A</span>
+                                    <span class="base base-g">G</span>
+                                    <span class="base base-c">C</span>
+                                    <span class="base base-t">T</span>
+                                    <span class="base base-a">A</span>
+                                    <span class="base base-g">G</span>
+                                    <span class="base base-c">C</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PCR Cycle Explanation -->
+                    <div class="grid grid-cols-3 mt-8" style="gap: var(--space-4);">
+                        <div class="card" style="border-top: 4px solid var(--error);">
+                            <h5 style="color: var(--error);">1. Denaturation</h5>
+                            <p class="text-small"><strong>95°C</strong> — Heat breaks hydrogen bonds. DNA splits into
+                                single strands.</p>
+                        </div>
+                        <div class="card" style="border-top: 4px solid var(--primary-500);">
+                            <h5 style="color: var(--primary-500);">2. Annealing</h5>
+                            <p class="text-small"><strong>55°C</strong> — Cool down so primers can stick (anneal) to the
+                                target.</p>
+                        </div>
+                        <div class="card" style="border-top: 4px solid var(--success);">
+                            <h5 style="color: var(--success);">3. Extension</h5>
+                            <p class="text-small"><strong>72°C</strong> — Optimal temp for Taq Polymerase to build new
+                                strands.</p>
+                        </div>
+                    </div>
+
+                    <!-- The Math -->
+                    <div class="card mt-8"
+                        style="background: linear-gradient(135deg, var(--primary-50), var(--accent-50)); text-align: center;">
+                        <h4>The Math: 2<sup>n</sup></h4>
+                        <p class="lead" style="margin-bottom: 0;">Cycle 30 = <strong>1,073,741,824</strong> copies (over
+                            1 billion!)</p>
+                    </div>
+
+                    <!-- PCR Variants -->
+                    <h3 class="mt-12 mb-4">PCR Variants</h3>
+                    <div class="variants-grid">
+                        <div class="variant-card">
+                            <div class="variant-icon">📊</div>
+                            <div class="variant-name">qPCR</div>
+                            <div class="variant-full-name">Real-Time / Quantitative PCR</div>
+                            <div class="variant-use">Measures copies in real-time using fluorescence. Used for viral
+                                load testing (HIV, COVID).</div>
+                        </div>
+
+                        <div class="variant-card">
+                            <div class="variant-icon">🔄</div>
+                            <div class="variant-name">RT-PCR</div>
+                            <div class="variant-full-name">Reverse Transcriptase PCR</div>
+                            <div class="variant-use">Converts RNA → cDNA first. Used for RNA viruses and gene
+                                expression.</div>
+                        </div>
+
+                        <div class="variant-card">
+                            <div class="variant-icon">🎯</div>
+                            <div class="variant-name">Multiplex</div>
+                            <div class="variant-full-name">Multiplex PCR</div>
+                            <div class="variant-use">Copies multiple different targets at once using multiple primer
+                                pairs.</div>
+                        </div>
+
+                        <div class="variant-card">
+                            <div class="variant-icon">🎯🎯</div>
+                            <div class="variant-name">Nested</div>
+                            <div class="variant-full-name">Nested PCR</div>
+                            <div class="variant-use">Two rounds with inner primers for extra specificity. Reduces false
+                                positives.</div>
+                        </div>
+                    </div>
+
+                    <!-- Primer Design Rules -->
+                    <h3 class="mt-12 mb-4">Primer Design Rules ⚠️</h3>
+                    <div class="card">
+                        <div class="grid grid-cols-2" style="gap: var(--space-4);">
+                            <div>
+                                <h5 style="color: var(--success); margin-bottom: var(--space-3);">✓ DO</h5>
+                                <ul style="padding-left: var(--space-5); color: var(--gray-700);">
+                                    <li><strong>Tm:</strong> 52-60°C</li>
+                                    <li><strong>GC content:</strong> 40-60%</li>
+                                    <li><strong>Length:</strong> 18-22 bases</li>
+                                    <li><strong>3' end:</strong> End with G or C</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 style="color: var(--error); margin-bottom: var(--space-3);">✗ AVOID</h5>
+                                <ul style="padding-left: var(--space-5); color: var(--gray-700);">
+                                    <li><strong>Hairpins:</strong> Primer binding to itself</li>
+                                    <li><strong>Dimers:</strong> Two primers binding together</li>
+                                    <li><strong>Long runs:</strong> >4 of same base</li>
+                                    <li><strong>Mismatched Tm:</strong> >5°C difference</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Comparison Table -->
+            <section class="section bg-secondary"
+                style="margin: 0 calc(-50vw + 50%); padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%);"
+                data-reveal>
+                <div class="container">
+                    <div class="text-center mb-8">
+                        <span class="label text-primary">Summary</span>
+                        <h2>Cloning vs PCR</h2>
+                    </div>
+
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th style="background: var(--primary-600);">Molecular Cloning (In Vivo)</th>
+                                <th style="background: var(--accent-600);">PCR (In Vitro)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="feature-col">Location</td>
+                                <td>Inside a cell (Bacteria)</td>
+                                <td>In a tube (Machine)</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-col">Time</td>
+                                <td>Days (slow)</td>
+                                <td>Hours (fast)</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-col">Process</td>
+                                <td>Isolation → Ligation → Transfection → Selection</td>
+                                <td>Denaturation → Annealing → Extension</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-col">Main Uses</td>
+                                <td>Producing proteins (Insulin), Vaccines</td>
+                                <td>Diagnosis, Forensics, Sequencing prep</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-col">Copies</td>
+                                <td>Unlimited (bacteria keep dividing)</td>
+                                <td>Billions (2<sup>30</sup> = 1 billion)</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-col">Error Rate</td>
+                                <td>Lower (natural proofreading)</td>
+                                <td>Higher (Taq lacks proofreading)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Module Navigation -->
+            <nav class="module-nav">
+                <a href="quality-control.html" class="nav-prev">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    Previous: Quality Control
+                </a>
+                <a href="../module-2/gel-electrophoresis.html" class="nav-next">
+                    Next: Module 2 - Gel Electrophoresis
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </a>
+            </nav>
+
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+                <p class="footer-copyright">© 2026 GeneStudy. Built for learning.</p>
+                <p class="footer-copyright">Module 1: The Foundation</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../../js/navigation.js"></script>
+    <script src="../../js/animations.js"></script>
+    <script src="../../js/interactions.js"></script>
+
+    <script>
+        // Tab switching
+        const tabs = document.querySelectorAll('.method-tab');
+        const contents = document.querySelectorAll('.method-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const method = tab.dataset.method;
+
+                tabs.forEach(t => t.classList.remove('active'));
+                contents.forEach(c => c.classList.remove('active'));
+
+                tab.classList.add('active');
+                document.getElementById(`${method}-content`).classList.add('active');
+            });
+        });
+
+        // Vector Builder
+        const features = {
+            ori: false,
+            restriction: false,
+            marker: false
+        };
+
+        function toggleFeature(feature) {
+            features[feature] = !features[feature];
+
+            const toggle = document.querySelector(`[data-feature="${feature}"]`);
+            const zone = document.getElementById(`${feature}-zone`);
+
+            toggle.classList.toggle('active', features[feature]);
+            zone.setAttribute('opacity', features[feature] ? '1' : '0.3');
+
+            updateVectorStatus();
+        }
+
+        function updateVectorStatus() {
+            const allActive = features.ori && features.restriction && features.marker;
+            const status = document.getElementById('vectorStatus');
+
+            if (allActive) {
+                status.className = 'vector-status valid';
+                status.innerHTML = '✅ Valid Vector! Ready for cloning.';
+            } else {
+                const missing = [];
+                if (!features.ori) missing.push('ORI');
+                if (!features.restriction) missing.push('Restriction Site');
+                if (!features.marker) missing.push('Marker Gene');
+
+                status.className = 'vector-status invalid';
+                status.innerHTML = `❌ Missing: ${missing.join(', ')}`;
+            }
+        }
+
+        // PCR Thermal Cycler Simulator
+        const pcrSim = {
+            running: false,
+            cycle: 0,
+            phase: 0,
+            speed: 1,
+            phases: [
+                { name: 'DENATURATION', temp: 95, duration: 3, color: 'temp-denaturation' },
+                { name: 'ANNEALING', temp: 55, duration: 3, color: 'temp-annealing' },
+                { name: 'EXTENSION', temp: 72, duration: 4, color: 'temp-extension' }
+            ],
+            maxCycles: 30,
+
+            init() {
+                document.getElementById('startPcr').addEventListener('click', () => this.toggle());
+                document.getElementById('resetPcr').addEventListener('click', () => this.reset());
+
+                document.querySelectorAll('.speed-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        this.speed = parseInt(btn.dataset.speed);
+                    });
+                });
+
+                this.updateDisplay();
+            },
+
+            toggle() {
+                if (this.running) {
+                    this.pause();
+                } else {
+                    this.start();
+                }
+            },
+
+            start() {
+                this.running = true;
+                document.getElementById('startPcr').innerHTML = '<span>⏸</span> Pause';
+                this.runCycle();
+            },
+
+            pause() {
+                this.running = false;
+                document.getElementById('startPcr').innerHTML = '<span>▶</span> Resume';
+            },
+
+            reset() {
+                this.running = false;
+                this.cycle = 0;
+                this.phase = 0;
+                this.updateDisplay();
+                document.getElementById('startPcr').innerHTML = '<span>▶</span> Start PCR';
+                document.getElementById('strand1').classList.remove('split');
+                document.getElementById('strand2').classList.remove('split');
+                document.getElementById('bondIndicator').textContent = '| | | | | | | |';
+            },
+
+            runCycle() {
+                if (!this.running || this.cycle >= this.maxCycles) {
+                    if (this.cycle >= this.maxCycles) {
+                        this.running = false;
+                        document.getElementById('startPcr').innerHTML = '✓ Complete!';
+                    }
+                    return;
+                }
+
+                const currentPhase = this.phases[this.phase];
+                const duration = (currentPhase.duration / this.speed) * 1000;
+
+                this.updateDisplay();
+                this.animateDNA();
+
+                // Progress animation
+                const progressBar = document.getElementById('phaseProgress');
+                progressBar.style.width = '0%';
+
+                let elapsed = 0;
+                const interval = 50; // Faster update interval
+                const progressInterval = setInterval(() => {
+                    if (!this.running) {
+                        clearInterval(progressInterval);
+                        return;
+                    }
+
+                    elapsed += interval;
+                    const progress = (elapsed / duration) * 100;
+                    progressBar.style.width = `${Math.min(progress, 100)}%`;
+
+                    const remaining = Math.max(0, Math.ceil((duration - elapsed) / 1000));
+                    document.getElementById('timeRemaining').textContent = `${remaining}s`;
+
+                    if (elapsed >= duration) {
+                        clearInterval(progressInterval);
+                        this.nextPhase();
+                    }
+                }, interval);
+            },
+
+            nextPhase() {
+                this.phase++;
+                if (this.phase >= this.phases.length) {
+                    this.phase = 0;
+                    this.cycle++;
+                }
+                this.runCycle();
+            },
+
+            updateDisplay() {
+                const phase = this.phases[this.phase];
+
+                document.getElementById('tempDisplay').textContent = `${phase.temp}°C`;
+                document.getElementById('tempDisplay').className = `temp-display ${phase.color}`;
+                document.getElementById('phaseLabel').textContent = phase.name;
+                document.getElementById('cycleCount').textContent = this.cycle;
+                // DNA copies = 2^n where n is the completed cycle count
+                const copies = Math.pow(2, this.cycle);
+                document.getElementById('copyCount').textContent = copies.toLocaleString();
+            },
+
+            animateDNA() {
+                const strand1 = document.getElementById('strand1');
+                const strand2 = document.getElementById('strand2');
+                const bonds = document.getElementById('bondIndicator');
+
+                if (this.phase === 0) { // Denaturation - split
+                    strand1.classList.add('split');
+                    strand2.classList.add('split');
+                    bonds.textContent = '';
+                } else if (this.phase === 1) { // Annealing
+                    bonds.textContent = '↓ ↓ primers attach';
+                } else { // Extension - rejoin
+                    strand1.classList.remove('split');
+                    strand2.classList.remove('split');
+                    bonds.textContent = '| | | | | | | |';
+                }
+            }
+        };
+
+        pcrSim.init();
+    </script>
+</body>
+
+</html>
